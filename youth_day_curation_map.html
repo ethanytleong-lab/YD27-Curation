@@ -136,7 +136,7 @@
       flex-direction: column;
       align-items: center;
       width: max-content;
-      min-width: 100%;
+      margin: 0 auto;
     }
     .root-node {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
@@ -156,7 +156,7 @@
     .primary-branch-row {
       display: grid;
       grid-template-columns: repeat(8, 210px);
-      gap: 4px;
+      gap: 14px;
       width: 100%;
     }
     .primary-col {
@@ -174,7 +174,7 @@
       top: 0;
       height: 2px;
       background: var(--border-strong);
-      width: calc(50% + 2px);
+      width: calc(50% + 7px);
     }
     .primary-col::before { right: 50%; }
     .primary-col::after { left: 50%; }
