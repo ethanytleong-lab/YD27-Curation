@@ -273,6 +273,38 @@
       line-height: 1.35;
     }
 
+    details.aor-dropdown {
+      margin-top: 2px;
+      border-top: 1px solid var(--surface-alt);
+      padding-top: 4px;
+    }
+    details.aor-dropdown > summary {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.aor-dropdown > summary::-webkit-details-marker { display: none; }
+    details.aor-dropdown > summary::after { content: "▾"; font-size: 11px; }
+    details.aor-dropdown[open] > summary::after { content: "▴"; }
+    .aor-class-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .aor-primary { background: #0f172a; color: #ffffff; }
+    .aor-secondary { background: #dbeafe; color: #1e40af; }
+    .aor-tertiary { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
     /* Work-Plan & Timeline View */
     .timeline-grid {
       display: grid;
@@ -355,7 +387,7 @@
           <button id="btn-tree" class="active" onclick="setView('tree')">1. Area-of-Work Tree</button>
           <button id="btn-workplan" onclick="setView('workplan')">2. Work-Plan &amp; Timeline</button>
         </div>
-        <button id="btn-tertiary-toggle" onclick="toggleTertiary()">Tertiary: Expanded</button>
+        <button id="btn-tertiary-toggle" onclick="toggleTertiary()">Expand All Tertiary</button>
         <div class="btn-group" aria-label="Zoom controls">
           <button onclick="changeZoom(-0.1)" title="Zoom Out">−</button>
           <button id="btn-zoom-reset" onclick="resetZoom()" title="Reset Zoom">100%</button>
@@ -979,7 +1011,7 @@
 
     let state = loadData();
     let currentView = 'tree';
-    let showTertiary = true;
+    let showTertiary = false;
     let zoomLevel = 1;
 
     function changeZoom(delta) {
@@ -1047,7 +1079,7 @@
     }
     function toggleTertiary() {
       showTertiary = !showTertiary;
-      document.getElementById('btn-tertiary-toggle').textContent = `Tertiary: ${showTertiary ? 'Expanded' : 'Collapsed'}`;
+      document.getElementById('btn-tertiary-toggle').textContent = showTertiary ? 'Collapse All Tertiary' : 'Expand All Tertiary';
       render();
     }
     function badge(status) {
@@ -1097,36 +1129,51 @@
                   <div class="primary-col">
                     <div class="stem-down"></div>
                     <div class="primary-node" onclick="openModal('primary','${p.id}')">
-                      <div class="level-tag">Primary</div>
+                      <span class="aor-class-pill aor-primary">Primary AOR</span>
                       <h2>${p.name}</h2>
                       <div style="margin-bottom:6px;">${badge(p.status)}</div>
-                      <div class="meta-line" style="text-align:left;"><span class="meta-label">Scope:</span> ${p.scope}</div>
-                      <button onclick="event.stopPropagation(); addSecondary('${p.id}')" style="margin-top:8px; font-size:11px; padding:3px 8px;">+ Add Secondary</button>
+                      <details class="aor-dropdown" onclick="event.stopPropagation()">
+                        <summary>Scope &amp; Actions</summary>
+                        <div class="meta-line" style="text-align:left; margin-top:4px;">${p.scope}</div>
+                        <button onclick="event.stopPropagation(); addSecondary('${p.id}')" style="margin-top:6px; font-size:10.5px; padding:3px 7px; width:100%;">+ Add Secondary AOR</button>
+                      </details>
                     </div>
                     <div class="secondary-branch">
                       ${p.secondaryAreas.map(s => `
                         <div class="secondary-card" onclick="openModal('secondary','${p.id}','${s.id}')">
-                          <div class="card-head">
-                            <h3>${s.name}</h3>
+                          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                            <span class="aor-class-pill aor-secondary">Secondary AOR</span>
                             ${badge(s.status)}
                           </div>
-                          <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
-                          <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
-                          <div class="meta-line"><span class="meta-label">Phase:</span> ${s.phase || 'TBD'}</div>
-                          ${s.notes ? `<div class="meta-line" style="color:var(--muted); font-style:italic;"><span class="meta-label">Note:</span> ${s.notes}</div>` : ''}
+                          <div class="card-head">
+                            <h3>${s.name}</h3>
+                          </div>
+                          <div class="meta-line">${s.scope}</div>
                           ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
-                          ${showTertiary ? `
-                            <div class="tertiary-list">
+                          <details class="aor-dropdown" onclick="event.stopPropagation()">
+                            <summary>Details (Output, Phase, Note)</summary>
+                            <div style="display:flex; flex-direction:column; gap:3px; margin-top:4px;">
+                              <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
+                              <div class="meta-line"><span class="meta-label">Phase:</span> ${s.phase || 'TBD'}</div>
+                              ${s.notes ? `<div class="meta-line" style="color:var(--muted); font-style:italic;"><span class="meta-label">Note:</span> ${s.notes}</div>` : ''}
+                            </div>
+                          </details>
+                          <details class="aor-dropdown" ${showTertiary ? 'open' : ''} onclick="event.stopPropagation()">
+                            <summary>Tertiary AORs (${s.tertiaryAreas.length})</summary>
+                            <div class="tertiary-list" style="margin-top:5px;">
                               ${s.tertiaryAreas.map(t => `
                                 <div class="tertiary-item" onclick="event.stopPropagation(); openModal('tertiary','${p.id}','${s.id}','${t.id}')">
-                                  <span>${t.name}</span>
-                                  ${t.notes ? `<span style="font-size:10.5px; color:var(--muted); font-style:italic;">${t.notes}</span>` : ''}
-                                  ${badge(t.status)}
+                                  <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:4px;">
+                                    <span class="aor-class-pill aor-tertiary">Tertiary</span>
+                                    ${badge(t.status)}
+                                  </div>
+                                  <span style="font-weight:600;">${t.name}</span>
+                                  ${t.notes ? `<span style="font-size:10px; color:var(--muted); font-style:italic;">${t.notes}</span>` : ''}
                                 </div>
                               `).join('')}
-                              <button onclick="event.stopPropagation(); addTertiary('${p.id}','${s.id}')" style="align-self:flex-start; font-size:11px; padding:2px 6px;">+ Add Tertiary</button>
+                              <button onclick="event.stopPropagation(); addTertiary('${p.id}','${s.id}')" style="align-self:flex-start; font-size:10.5px; padding:2px 6px;">+ Add Tertiary</button>
                             </div>
-                          ` : `<div class="meta-line"><span class="meta-label">Includes:</span> ${s.tertiaryAreas.length} components</div>`}
+                          </details>
                         </div>
                       `).join('')}
                     </div>
