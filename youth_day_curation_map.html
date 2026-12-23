@@ -453,7 +453,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_v5';
+    const STORAGE_KEY = 'yd_curation_v6';
     const DEFAULT_DATA = {
       primaryAreas: [
         {
@@ -542,30 +542,58 @@
             },
             {
               id: 'ps-2',
-              name: 'Cross-Day Continuity & Participant-Driven Timings',
-              scope: 'Connects all 3 days with evolving installations, audience-choice slots, and unlocks.',
+              name: 'Cross-Day Continuity & Progression',
+              scope: 'Connects all 3 days with evolving installations, daily resets, and returning visitor rewards.',
               output: '5. Master 3-Day Schedule Grid',
               phase: 'Feb (Final Plan)',
               deps: '',
               status: 'needs_clarification',
               notes: '',
               tertiaryAreas: [
-                { id: 'ps-2a', name: 'Daily Signature Moments & Evolving Installation', status: 'needs_clarification', scope: 'Daily challenge reset, surprise reveal, returning visitor rewards.', notes: '' },
-                { id: 'ps-2b', name: 'Audience-Choice & Community Milestone Unlocks', status: 'needs_clarification', scope: 'Crowd-responsive adjustments & surprise sessions.', notes: '' }
+                { id: 'ps-2a', name: 'Daily Signature Moments & Evolving Installation', status: 'needs_clarification', scope: 'Daily challenge reset & cross-day community collaborations.', notes: '' },
+                { id: 'ps-2b', name: 'Daily Surprise Reveal & Returning Visitor Rewards', status: 'needs_clarification', scope: 'The Three-Day Story arc.', notes: '' }
+              ]
+            },
+            {
+              id: 'ps-2b-sec',
+              name: 'Participant-Driven Timings',
+              scope: 'Lets attendees shape the schedule via audience-choice slots and milestone unlocks.',
+              output: '5. Master 3-Day Schedule Grid',
+              phase: 'Feb (Final Plan)',
+              deps: '',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'ps-2ba', name: 'Audience-Choice Activity Slots & Milestone Unlocks', status: 'needs_clarification', scope: 'Community-led surprise sessions.', notes: '' },
+                { id: 'ps-2bb', name: 'Crowd-Responsive Programme Adjustments', status: 'needs_clarification', scope: 'Real-time schedule flexibility.', notes: '' }
               ]
             },
             {
               id: 'ps-3',
-              name: 'Micro-Timing & Environmental/Biological Clock',
-              scope: 'Structures 3-tier activity durations, reset windows, and energy shifts across the day.',
+              name: 'Micro-Timing & Activity Duration',
+              scope: 'Structures 3-tier activity durations, rolling entry, staggered starts, and reset windows.',
               output: '5. Master 3-Day Schedule Grid',
               phase: 'Feb–Mar (Detail)',
               deps: 'People (Volunteer Shifts)',
               status: 'defined',
               notes: '',
               tertiaryAreas: [
-                { id: 'ps-3a', name: 'Three-Tier Duration, Rolling Entry & Reset Windows', status: 'defined', scope: 'Staggered starts, 10-min reset buffers, transition buffers.', notes: '' },
-                { id: 'ps-3b', name: 'Arrival, Post-Lunch Lull, Evening & Weather Pivots', status: 'needs_clarification', scope: 'Quiet alternatives during peak + weather-responsive slots.', notes: '' }
+                { id: 'ps-3a', name: 'Three-Tier Activity Duration & Rolling Entry', status: 'defined', scope: 'Staggered workshop starts.', notes: '' },
+                { id: 'ps-3b', name: 'Scheduled Reset Windows & Transition Buffers', status: 'defined', scope: '10-min reset buffers between sessions.', notes: '' }
+              ]
+            },
+            {
+              id: 'ps-3b-sec',
+              name: 'Environmental & Biological Clock',
+              scope: 'Matches programming to arrival, post-lunch lull, late-afternoon build, and weather.',
+              output: '5. Master 3-Day Schedule Grid',
+              phase: 'Feb–Mar (Detail)',
+              deps: '',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'ps-3ba', name: 'Gradual Arrival, Post-Lunch Creative Window & Evening Transition', status: 'needs_clarification', scope: 'Late-afternoon energy build & quiet alternatives during peak.', notes: '' },
+                { id: 'ps-3bb', name: 'Weather-Responsive Programming', status: 'gap', scope: 'Indoor pivots for heat/rain.', notes: '' }
               ]
             },
             {
@@ -620,16 +648,30 @@
             },
             {
               id: 'pe-3',
-              name: 'On-Day External Support & Crowd Flow',
-              scope: 'Runs zone-based ops, partner check-in, volunteer buddies, and virtual/physical queueing.',
-              output: '9. On-Day Ops & Queue Playbook',
+              name: 'On-Day External Support',
+              scope: 'Runs zone-based ops, partner check-in, support runners, and volunteer buddies.',
+              output: '9. On-Day Partner Support Playbook',
               phase: 'Mar–Apr (Ops)',
-              deps: 'People (Volunteers), Compliance (Crowd Safety)',
+              deps: 'People (Volunteers)',
               status: 'needs_clarification',
               notes: '',
               tertiaryAreas: [
-                { id: 'pe-3a', name: 'Zone Ops, Partner Check-In, Runners & Volunteer Buddies', status: 'needs_clarification', scope: 'First-hour support & ops comms channels.', notes: '' },
-                { id: 'pe-3b', name: 'Activity Capacity, Queue Thresholds & Virtual Queueing', status: 'needs_clarification', scope: 'Prevent bottlenecks via Companion App.', notes: '' }
+                { id: 'pe-3a', name: 'Zone-Based Ops, Partner Check-In & Support Runners', status: 'needs_clarification', scope: 'First-hour support.', notes: '' },
+                { id: 'pe-3b', name: 'Volunteer Buddy System & Ops Comms Channels', status: 'needs_clarification', scope: 'Dedicated comms for external partners.', notes: '' }
+              ]
+            },
+            {
+              id: 'pe-4',
+              name: 'Crowd Flow & Queue Management',
+              scope: 'Manages activity capacity planning, queue thresholds, and virtual queueing.',
+              output: '10. Crowd Flow & Queue Plan',
+              phase: 'Mar–Apr (Ops)',
+              deps: 'Compliance (Crowd Safety), People (Guest Flow)',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'pe-4a', name: 'Activity Capacity Planning & Queue Thresholds', status: 'needs_clarification', scope: 'Prevent corridor bottlenecks.', notes: '' },
+                { id: 'pe-4b', name: 'Virtual Queueing', status: 'needs_clarification', scope: 'Queue-free overflow via Companion App.', notes: '' }
               ]
             }
           ]
