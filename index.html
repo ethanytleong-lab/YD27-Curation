@@ -1112,6 +1112,7 @@
                           </div>
                           <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
                           <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
+                          <div class="meta-line"><span class="meta-label">Phase:</span> ${s.phase || 'TBD'}</div>
                           ${s.notes ? `<div class="meta-line" style="color:var(--muted); font-style:italic;"><span class="meta-label">Note:</span> ${s.notes}</div>` : ''}
                           ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
                           ${showTertiary ? `
@@ -1155,6 +1156,10 @@
             <div class="phase-card">
               <h3>April – May: Marketing &amp; Readiness</h3>
               <p>Marketing launches (Apr/May), partner promo assets live, and volunteer/station briefings.</p>
+            </div>
+            <div class="phase-card" style="border-top-color:var(--dep-color);">
+              <h3>Partner Relations Phases</h3>
+              <p><strong>Jan–Feb:</strong> Onboarding &amp; Discovery → <strong>End-Feb:</strong> Curation Confirmation → <strong>Mar:</strong> Ops/Procurement Consolidation → <strong>Apr–May:</strong> Marketing &amp; Pre-Event.</p>
             </div>
           </div>
           <div class="workplan-table-wrap">
