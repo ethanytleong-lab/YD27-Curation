@@ -1112,12 +1112,14 @@
                           </div>
                           <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
                           <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
+                          ${s.notes ? `<div class="meta-line" style="color:var(--muted); font-style:italic;"><span class="meta-label">Note:</span> ${s.notes}</div>` : ''}
                           ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
                           ${showTertiary ? `
                             <div class="tertiary-list">
                               ${s.tertiaryAreas.map(t => `
                                 <div class="tertiary-item" onclick="event.stopPropagation(); openModal('tertiary','${p.id}','${s.id}','${t.id}')">
                                   <span>${t.name}</span>
+                                  ${t.notes ? `<span style="font-size:10.5px; color:var(--muted); font-style:italic;">${t.notes}</span>` : ''}
                                   ${badge(t.status)}
                                 </div>
                               `).join('')}
