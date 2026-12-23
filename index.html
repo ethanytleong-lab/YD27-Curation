@@ -3,171 +3,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Youth Day Curation — Editable Treemap & Flowchart</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>Youth Day Curation — Area-of-Work Tree &amp; Work-Plan View</title>
   <style>
-    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    svg.dep-overlay { pointer-events: none; }
-    .node-card { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-    .node-card:hover { transform: translateY(-1px); }
-    @media print { .no-print { display: none !important; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --defined-bg: #dcfce7;
+      --defined-fg: #166534;
+      --defined-bd: #86efac;
+      --clarify-bg: #fef9c3;
+      --clarify-fg: #854d0e;
+      --clarify-bd: #fde047;
+      --gap-bg: #fee2e2;
+      --gap-fg: #991b1b;
+      --gap-bd: #fca5a5;
+      --dep-color: #7c3aed;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-bar { width: 6px; height: 32px; border-radius: 4px; background: var(--primary); }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    button, .btn-label {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover, .btn-label:hover { background: var(--surface-alt); }
+    .btn-group button { border: none; background: transparent; color: var(--muted); }
+    .btn-group button.active { background: var(--primary); color: var(--primary-fg); }
+    .btn-danger { color: var(--gap-fg); border-color: var(--gap-bd); }
+    .filter-bar {
+      max-width: 1560px;
+      margin: 10px auto 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .filter-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .line-solid { width: 20px; border-top: 2px solid var(--text); display: inline-block; }
+    .line-dashed { width: 20px; border-top: 2px dashed var(--dep-color); display: inline-block; }
+
+    main { max-width: 1560px; margin: 0 auto; padding: 20px; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-defined { background: var(--defined-bg); color: var(--defined-fg); border-color: var(--defined-bd); }
+    .badge-needs_clarification { background: var(--clarify-bg); color: var(--clarify-fg); border-color: var(--clarify-bd); }
+    .badge-gap { background: var(--gap-bg); color: var(--gap-fg); border-color: var(--gap-bd); }
+
+    /* Tree View */
+    .tree-root {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .root-banner {
+      background: var(--text);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .primary-row {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .primary-row { grid-template-columns: 1fr; }
+    }
+    .primary-box {
+      border-right: 2px solid var(--text);
+      padding-right: 16px;
+    }
+    @media (max-width: 900px) {
+      .primary-box { border-right: none; border-bottom: 2px solid var(--text); padding-right: 0; padding-bottom: 12px; }
+    }
+    .primary-box h2 { margin: 4px 0 6px; font-size: 16px; cursor: pointer; }
+    .primary-box h2:hover { color: var(--primary); text-decoration: underline; }
+    .level-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .secondary-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--text);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .secondary-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.1); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .meta-line { font-size: 12px; color: var(--text); }
+    .meta-label { font-weight: 700; color: var(--muted); }
+    .tertiary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .tertiary-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tertiary-item:hover { border-color: var(--primary); }
+    .dep-pill {
+      font-size: 11px;
+      color: var(--dep-color);
+      border: 1px dashed var(--dep-color);
+      background: #f5f3ff;
+      padding: 3px 7px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+
+    /* Work-Plan & Timeline View */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .phase-card h3 { margin: 0 0 6px; font-size: 14px; }
+    .phase-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .workplan-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--surface-alt); vertical-align: top; }
+    th { background: var(--surface-alt); font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      justify-content: flex-end;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .modal-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 no-print">
-      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-2.5 h-8 rounded-full bg-[var(--primary)] shrink-0"></div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">YOUTH DAY CURATION — Area of Work Map</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">
-              8 Primary Areas • Roughly equal Secondary units • Click any box to inspect or edit
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- View Switcher -->
-          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-            <button id="btn-view-treemap" onclick="setView('treemap')" class="px-3 py-1.5 rounded-md font-medium transition-colors">Treemap View</button>
-            <button id="btn-view-flowchart" onclick="setView('flowchart')" class="px-3 py-1.5 rounded-md font-medium transition-colors">Flowchart &amp; Dependencies</button>
-          </div>
-
-          <button onclick="toggleDependencies()" id="btn-deps" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--accent)] transition-colors">
-            Dashed Dependencies: ON
-          </button>
-
-          <button onclick="exportJSON()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--accent)] transition-colors">
-            Export JSON
-          </button>
-          <label class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--accent)] transition-colors cursor-pointer">
-            Import JSON
-            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-          </label>
-          <button onclick="resetData()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--error)] hover:bg-[var(--accent)] transition-colors">
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <!-- Filter & Legend Bar -->
-      <div class="max-w-[1600px] mx-auto mt-2.5 pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="search-input" type="text" placeholder="Search areas, gaps, dependencies..." oninput="render()"
-            class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] w-56 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-          <select id="filter-primary" onchange="render()" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-            <option value="all">All 8 Primary Areas</option>
-          </select>
-          <select id="filter-status" onchange="render()" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-            <option value="all">All Statuses</option>
-            <option value="defined">Defined</option>
-            <option value="needs_detail">Needs Detail</option>
-            <option value="decision_needed">Decision Needed</option>
-          </select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span> Defined</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)]"></span> Needs Detail</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--error)]"></span> Decision Needed</span>
-          <span class="hidden sm:inline-flex items-center gap-1.5 pl-2 border-l border-[var(--border)]">
-            <span class="w-5 border-t-2 border-[var(--foreground)]"></span> Hierarchy
-          </span>
-          <span class="hidden sm:inline-flex items-center gap-1.5">
-            <span class="w-5 border-t-2 border-dashed border-[var(--primary)]"></span> Cross-Team Dependency
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 relative">
-      <div id="stats-bar" class="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
-      <div id="canvas-container" class="relative"></div>
-    </main>
-  </div>
-
-  <!-- Slide-over Editor Modal -->
-  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex justify-end">
-    <div class="w-full max-w-xl bg-[var(--card)] border-l border-[var(--border)] h-full overflow-y-auto p-5 flex flex-col gap-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-bar"></div>
         <div>
-          <span id="modal-level-badge" class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider bg-[var(--primary)] text-[var(--primary-foreground)] mb-1"></span>
-          <h2 id="modal-title" class="text-lg font-bold">Edit Area of Work</h2>
+          <h1>YOUTH DAY CURATION — Area-of-Work Map</h1>
+          <p>Scannable 3-level responsibility tree &amp; consolidated work-plan view</p>
         </div>
-        <button onclick="closeModal()" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs hover:bg-[var(--accent)]">Close</button>
       </div>
+      <div class="controls">
+        <div class="btn-group">
+          <button id="btn-tree" class="active" onclick="setView('tree')">1. Area-of-Work Tree</button>
+          <button id="btn-workplan" onclick="setView('workplan')">2. Work-Plan &amp; Timeline</button>
+        </div>
+        <button id="btn-tertiary-toggle" onclick="toggleTertiary()">Tertiary: Expanded</button>
+        <button onclick="exportJSON()">Export JSON</button>
+        <label class="btn-label">Import JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none" /></label>
+        <button class="btn-danger" onclick="resetData()">Reset</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-inputs">
+        <input id="search-input" type="text" placeholder="Search areas, outputs, dependencies..." oninput="render()" style="width:240px" />
+        <select id="filter-primary" onchange="render()">
+          <option value="all">All 8 Primary Areas</option>
+        </select>
+        <select id="filter-status" onchange="render()">
+          <option value="all">All Statuses</option>
+          <option value="defined">Defined</option>
+          <option value="needs_clarification">Needs Clarification</option>
+          <option value="gap">Gap to Investigate</option>
+        </select>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:var(--defined-fg)"></span> Defined</span>
+        <span class="legend-item"><span class="dot" style="background:var(--clarify-fg)"></span> Needs Clarification</span>
+        <span class="legend-item"><span class="dot" style="background:var(--gap-fg)"></span> Gap to Investigate</span>
+        <span class="legend-item"><span class="line-solid"></span> Hierarchy</span>
+        <span class="legend-item"><span class="line-dashed"></span> Needs Input From</span>
+      </div>
+    </div>
+  </header>
 
-      <form id="editor-form" onsubmit="saveModal(event)" class="flex flex-col gap-3.5 text-xs flex-1">
+  <main id="main-content"></main>
+
+  <!-- Editor Modal -->
+  <div id="editor-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div id="modal-badge" class="level-tag"></div>
+          <h2 id="modal-title" style="margin:4px 0 0; font-size:18px;">Edit Area</h2>
+        </div>
+        <button onclick="closeModal()">Close</button>
+      </div>
+      <form id="editor-form" onsubmit="saveModal(event)" style="display:flex; flex-direction:column; gap:12px; flex:1;">
         <input type="hidden" id="edit-level" />
-        <input type="hidden" id="edit-primary-id" />
-        <input type="hidden" id="edit-secondary-id" />
-        <input type="hidden" id="edit-tertiary-id" />
+        <input type="hidden" id="edit-p" />
+        <input type="hidden" id="edit-s" />
+        <input type="hidden" id="edit-t" />
 
-        <div>
-          <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Area Name</label>
-          <input id="field-name" type="text" required class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-medium" />
+        <div class="form-group">
+          <label>Area Name</label>
+          <input id="f-name" type="text" required />
         </div>
-
-        <div>
-          <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Status</label>
-          <select id="field-status" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
             <option value="defined">Defined</option>
-            <option value="needs_detail">Needs Detail</option>
-            <option value="decision_needed">Decision Needed</option>
+            <option value="needs_clarification">Needs Clarification</option>
+            <option value="gap">Gap to Investigate</option>
           </select>
         </div>
-
-        <div id="secondary-fields" class="flex flex-col gap-3.5">
-          <div>
-            <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Purpose (What this area must accomplish)</label>
-            <textarea id="field-purpose" rows="2" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
+        <div class="form-group">
+          <label>Scope (One sentence saying what this area covers)</label>
+          <textarea id="f-scope" rows="2"></textarea>
+        </div>
+        <div id="sec-only-fields" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label>Output (Consolidated working document or result)</label>
+            <input id="f-output" type="text" />
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Key Working Document / Output</label>
-              <input id="field-doc" type="text" placeholder="e.g. Concept Deck or TBD" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-            </div>
-            <div>
-              <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Rough Phase</label>
-              <input id="field-phase" type="text" placeholder="e.g. Phase 1 (Jan–Feb)" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-            </div>
+          <div class="form-group">
+            <label>Phase / Timing</label>
+            <input id="f-phase" type="text" placeholder="e.g. Jan–Feb (80% Curation Lock)" />
           </div>
-
-          <div>
-            <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Dependencies (Who or what is needed, and by when)</label>
-            <textarea id="field-deps" rows="2" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
-          </div>
-
-          <div>
-            <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Cross-Area Dependency Links (for dashed arrows)</label>
-            <input id="field-dep-targets" type="text" placeholder="Comma-separated Primary IDs, e.g. partner-relations, companion-app" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
-          </div>
-
-          <div>
-            <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Open Gaps / Decisions</label>
-            <textarea id="field-gaps" rows="2" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
+          <div class="form-group">
+            <label>Needs Input From (Cross-team dependencies &amp; by when)</label>
+            <input id="f-deps" type="text" placeholder="e.g. Story (Theme) &amp; Logistics (Venue) by end-Feb" />
           </div>
         </div>
-
-        <div id="tertiary-fields" class="hidden flex flex-col gap-3.5">
-          <div>
-            <label class="block font-semibold mb-1 text-[var(--muted-foreground)]">Component Description / Notes</label>
-            <textarea id="field-notes" rows="3" class="w-full px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></textarea>
-          </div>
+        <div class="form-group">
+          <label>Attached Note / Longer Reasoning (kept out of main box)</label>
+          <textarea id="f-notes" rows="4"></textarea>
         </div>
-
-        <div class="mt-auto pt-4 border-t border-[var(--border)] flex items-center justify-between gap-2">
-          <button type="button" id="btn-delete-node" onclick="deleteCurrentNode()" class="px-3 py-2 rounded-md border border-[var(--border)] text-[var(--error)] hover:bg-[var(--accent)] font-medium">
-            Delete Area
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal()" class="px-3 py-2 rounded-md border border-[var(--border)] hover:bg-[var(--accent)]">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">Save Changes</button>
+        <div class="modal-footer">
+          <button type="button" id="btn-del" class="btn-danger" onclick="deleteNode()">Delete</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="closeModal()">Cancel</button>
+            <button type="submit" style="background:var(--primary); color:var(--primary-fg); border-color:var(--primary);">Save</button>
           </div>
         </div>
       </form>
@@ -175,63 +395,56 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_map_v1';
-
+    const STORAGE_KEY = 'yd_curation_v2';
     const DEFAULT_DATA = {
-      title: 'YOUTH DAY CURATION',
       primaryAreas: [
         {
           id: 'programme-concept',
           name: 'Programme Concept',
-          department: 'Curation',
+          scope: 'Defines the festival’s emotional architecture, spatial fit at *SCAPE, and closing synthesis.',
           status: 'defined',
           secondaryAreas: [
             {
-              id: 'pc-emotional-arch',
+              id: 'pc-1',
               name: 'Three-Mode Emotional Architecture',
+              scope: 'Maps every station to Reflective/Slow, Scrappy/Subcultural, or Civic/Neighbourhood.',
+              output: '1. Master Concept & Station Matrix',
+              phase: 'Jan–Feb (80% Lock)',
+              deps: 'Story (Theme & Message) by mid-Jan',
               status: 'defined',
-              purpose: 'Establish the core emotional pillars so every station maps to a clear purpose rather than feeling like a random fair.',
-              doc: 'Category Mapping & Multi-Worldview Expansion',
-              phase: 'Phase 1: Concept Lock (Months 1–2)',
-              deps: 'Story (Theme & Message), Immersion & Placemaking (zone mood), Companion App (pre-event framing)',
-              depTargets: ['immersion-placemaking', 'companion-app'],
-              gaps: 'Confirm final naming of the three modes for public-facing comms.',
+              notes: 'Ensures stations feel intentional rather than like a random fair.',
               tertiaryAreas: [
-                { id: 'pc-t1', name: 'Reflective & Slow Expression (Cosy Moody Room, Before I Die Wall, Living Archive)', status: 'defined', notes: 'Includes Recording Telephone, Incomplete Works Table, Unsent & Future Notes, Side-by-Side Stillness.' },
-                { id: 'pc-t2', name: 'Scrappy, Hands-On & Subcultural (Open Mural, Foley Jam, Cypher Ring)', status: 'defined', notes: 'DIY makers, broken-gear tear-down, zine & stencil printmaking, board games, Scene Swap Roulettes.' },
-                { id: 'pc-t3', name: 'Civic, Everyday & Local ("The Neighbourhood Commons")', status: 'defined', notes: 'Peer Skill-Swap Wall, Anonymous Advice, 15-Min Life Clinic, Long-Table Dining, MRT & HDB Block Atlas.' }
+                { id: 'pc-1a', name: 'Reflective & Slow Expression (Moody Room, Before I Die, Living Archive)', status: 'defined', scope: 'Low-stimulus personal reflection stations.', notes: 'Includes Recording Telephone, Incomplete Works, Unsent Notes, Side-by-Side Stillness.' },
+                { id: 'pc-1b', name: 'Scrappy, Hands-On & Subcultural (Mural, Foley Jam, Cypher, Zines)', status: 'defined', scope: 'DIY maker and street-culture co-creation.', notes: 'Includes Broken-Gear Tear-Down, Board Games, Scene Swap Roulettes.' },
+                { id: 'pc-1c', name: 'Civic & Neighbourhood Commons (Skill-Swap, Life Clinic, HDB Atlas)', status: 'defined', scope: 'Everyday care, local memory, and peer dialogue.', notes: 'Includes Anonymous Advice, Long-Table Dining, Story Circles.' }
               ]
             },
             {
-              id: 'pc-space-inventory',
+              id: 'pc-2',
               name: '*SCAPE Space Inventory & Activation Fit',
-              status: 'needs_detail',
-              purpose: 'Match *SCAPE zones (entrances, corridors, studios, outdoor decks, tenant frontages) to appropriate energy levels and crowd flows.',
-              doc: '*SCAPE Space Inventory & Concept Matrix',
-              phase: 'Phase 1–2: Site Walk & Allocation',
-              deps: 'Ops / Logistics (Venue Management, Event Staging), Programme Execution (AV/reset buffers)',
-              depTargets: ['programme-execution', 'wayfinding-navigation'],
-              gaps: 'Grange House availability confirmed for Sunday & Monday only; Saturday-only *SCAPE pull must stand alone.',
+              scope: 'Matches *SCAPE zones (entrances, studios, outdoor decks, tenants) to energy levels.',
+              output: '2. *SCAPE Zone Allocation Plan',
+              phase: 'Jan–Feb (Site Walk)',
+              deps: 'Logistics (Venue Management) by end-Jan',
+              status: 'needs_clarification',
+              notes: 'Grange House is Sun–Mon only; Saturday at *SCAPE must stand alone.',
               tertiaryAreas: [
-                { id: 'pc-t4', name: 'Main Entrances & Lobbies (Orientation & Icebreakers)', status: 'defined', notes: 'Fast orientation, You Are Here maps, clear sightlines away from doors.' },
-                { id: 'pc-t5', name: 'Indoor Studios & Lounges (Deep Workshops & Decompression)', status: 'needs_detail', notes: 'Match acoustics to quiet vs. active rooms; 10-min reset buffers.' },
-                { id: 'pc-t6', name: 'Outdoor Decks & Courtyards (Peak-Hour & Golden Hour)', status: 'decision_needed', notes: 'Requires indoor wet-weather backup plan and quick rain-cover tarps.' },
-                { id: 'pc-t7', name: 'Tenant Spaces & Commercial Frontages', status: 'needs_detail', notes: 'Co-design quest checkpoints & perks without blocking tenant doors.' }
+                { id: 'pc-2a', name: 'Entrances & Corridors (Orientation & Micro-Stops)', status: 'defined', scope: 'Keep sightlines clear and prevent door bottlenecks.', notes: '' },
+                { id: 'pc-2b', name: 'Indoor Studios vs. Outdoor Decks (Heat & Rain Backup)', status: 'gap', scope: 'Pair every outdoor slot with an indoor backup.', notes: 'Outdoor slots best before 11:30 AM and after 5:00 PM.' }
               ]
             },
             {
-              id: 'pc-closing-synthesis',
+              id: 'pc-3',
               name: 'Closing Synthesis & Collective Ritual',
-              status: 'decision_needed',
-              purpose: 'Pull raw material from all 3 days (murals, voice notes, reflections, Foley samples) into a shared closing moment.',
-              doc: 'Closing Ritual Brief (TBD)',
-              phase: 'Phase 2: Programme Design',
-              deps: 'Programme Schedule (Final-Day Exclusivity), Story (Opening & Finale), Immersion (Calmer Soundscape)',
-              depTargets: ['programme-schedule', 'immersion-placemaking'],
-              gaps: 'Decide exact format of the Collective Closing Ritual and capacity limit.',
+              scope: 'Pulls raw material from all 3 days into a shared closing moment.',
+              output: '3. Closing Ritual Brief',
+              phase: 'Feb (Final Plan)',
+              deps: 'Story (Opening & Finale) by mid-Feb',
+              status: 'gap',
+              notes: 'Decide exact format and capacity limit.',
               tertiaryAreas: [
-                { id: 'pc-t8', name: 'Archive & Sample Playback Integration', status: 'needs_detail', notes: 'Feed Foley jams and Living Archive excerpts into finale.' },
-                { id: 'pc-t9', name: 'Post-Event Retrieval & Keepsake Loop', status: 'decision_needed', notes: 'How attendees retrieve Unsent/Future Notes or digital memories.' }
+                { id: 'pc-3a', name: 'Foley & Archive Playback Integration', status: 'needs_clarification', scope: 'Feed weekend audio/notes into finale.', notes: '' },
+                { id: 'pc-3b', name: 'Post-Event Keepsake Retrieval', status: 'gap', scope: 'How attendees retrieve Unsent/Future Notes.', notes: '' }
               ]
             }
           ]
@@ -239,53 +452,35 @@
         {
           id: 'programme-schedule',
           name: 'Programme Schedule',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Paces all 3 days across *SCAPE (Sat–Mon) and Grange House (Sun–Mon).',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'ps-sat-pull',
+              id: 'ps-1',
               name: 'Saturday-Only *SCAPE Headline Pull',
-              status: 'decision_needed',
-              purpose: 'Make Saturday at *SCAPE compelling on its own before Grange House opens on Sunday and Monday.',
-              doc: 'Day 1 Run-of-Show Draft',
-              phase: 'Phase 2: Scheduling',
-              deps: 'Partner Relations (headline community/performer lock), Companion App (Saturday-exclusive drops)',
-              depTargets: ['partner-relations', 'companion-app'],
-              gaps: 'Confirm flagship Saturday-exclusive headline programme.',
+              scope: 'Creates a compelling Day 1 draw before Grange House opens on Sunday.',
+              output: '4. Master 3-Day Run-of-Show',
+              phase: 'Jan–Feb (80% Lock)',
+              deps: 'Partner Relations (headline lock) by mid-Feb',
+              status: 'gap',
+              notes: 'Confirm flagship Saturday-exclusive attraction.',
               tertiaryAreas: [
-                { id: 'ps-t1', name: 'Saturday-Exclusive Headline Programme', status: 'decision_needed', notes: 'Large-scale community performance, competition, or collaborative showcase.' },
-                { id: 'ps-t2', name: 'First-to-Experience Activations', status: 'needs_detail', notes: 'Launch selected installations & Scene Swap Roulettes exclusively on Day 1.' }
+                { id: 'ps-1a', name: 'Saturday-Exclusive Headline Programme', status: 'gap', scope: 'Large-scale community showcase or competition.', notes: '' },
+                { id: 'ps-1b', name: 'First-to-Experience Activations', status: 'needs_clarification', scope: 'Day-1-only installations and Scene Swap Roulettes.', notes: '' }
               ]
             },
             {
-              id: 'ps-pacing',
+              id: 'ps-2',
               name: '3-Day Pacing & Energy Transitions',
-              status: 'needs_detail',
-              purpose: 'Balance high-energy peak hours, post-lunch lulls (~2:00–3:30 PM), and Grange House Sunday/Monday expansion.',
-              doc: 'Master 3-Day Schedule Grid',
-              phase: 'Phase 2–3: Master Grid',
-              deps: 'Immersion & Placemaking (soundscape energy shifts), Ops / People (volunteer shift rotation)',
-              depTargets: ['immersion-placemaking', 'programme-execution'],
-              gaps: 'Align outdoor slots before 11:30 AM and after 5:00 PM with heat/weather contingencies.',
+              scope: 'Balances peak hours, post-lunch lulls (2:00–3:30 PM), and 10-min room resets.',
+              output: '4. Master 3-Day Run-of-Show',
+              phase: 'Feb–Mar (Detail)',
+              deps: 'People (Volunteer Shifts) by early Mar',
+              status: 'needs_clarification',
+              notes: 'Single consolidated timeline for the whole event.',
               tertiaryAreas: [
-                { id: 'ps-t3', name: 'Post-Lunch Lull Programming (2:00–3:30 PM)', status: 'defined', notes: 'Lower-tempo workshops, Story Circles, Cosy Moody Room.' },
-                { id: 'ps-t4', name: 'Sunday–Monday Grange House Integration', status: 'needs_detail', notes: 'Smoothly bridge footfall between *SCAPE and Grange House.' },
-                { id: 'ps-t5', name: '10-Minute Turnaround & Reset Buffers', status: 'defined', notes: 'Built into studio schedules for facilitators.' }
-              ]
-            },
-            {
-              id: 'ps-closing-day',
-              name: 'Final-Day Exclusivity & Closing Experience',
-              status: 'decision_needed',
-              purpose: 'Give Monday attendees a distinct reason to show up and anchor the festival’s emotional landing.',
-              doc: 'Final-Day Schedule & Ritual Cue Sheet',
-              phase: 'Phase 3: Cueing',
-              deps: 'Story (Opening & Finale), Programme Concept (Closing Synthesis)',
-              depTargets: ['programme-concept'],
-              gaps: 'Lock Monday closing time and crowd dispersal plan with Ops.',
-              tertiaryAreas: [
-                { id: 'ps-t6', name: 'Monday-Only Showcase / Finale Slots', status: 'decision_needed', notes: 'Culminating showcases from weekend workshops.' },
-                { id: 'ps-t7', name: 'Collective Closing Ritual Timing', status: 'needs_detail', notes: 'Coordinate AV, lighting, and calmer soundscape.' }
+                { id: 'ps-2a', name: 'Post-Lunch Lull Programming (2:00–3:30 PM)', status: 'defined', scope: 'Lower-tempo Story Circles and quiet rooms.', notes: '' },
+                { id: 'ps-2b', name: 'Sun–Mon Grange House Footfall Bridge', status: 'needs_clarification', scope: 'Coordinate transitions between venues.', notes: '' }
               ]
             }
           ]
@@ -293,53 +488,35 @@
         {
           id: 'programme-execution',
           name: 'Programme Execution',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Translates curated stations into AV specs, material kits, and wet-weather SOPs.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'pe-tech-av',
-              name: 'Technical, AV & Sound Management',
-              status: 'needs_detail',
-              purpose: 'Ensure every stage, studio, and tactile/audio station has reliable power, sound isolation, and AV support.',
-              doc: 'Tech Rider & AV Allocation Sheet',
-              phase: 'Phase 3: Production',
-              deps: 'Ops / Logistics (Equipment & Tech), Immersion & Placemaking (acoustic banding)',
-              depTargets: ['immersion-placemaking'],
-              gaps: 'Confirm acoustic bleed limits between Ground Theatre and adjacent quiet rooms.',
+              id: 'pe-1',
+              name: 'Technical, AV & Acoustic Banding',
+              scope: 'Ensures stages and quiet rooms have reliable power and sound isolation.',
+              output: '5. Consolidated Tech & AV Rider',
+              phase: 'Mar (Procurement)',
+              deps: 'Logistics (Equipment & Tech) by mid-Mar',
+              status: 'needs_clarification',
+              notes: 'Prevent sound bleed from Ground Theatre into Cosy Moody Room.',
               tertiaryAreas: [
-                { id: 'pe-t1', name: 'Ground Theatre & Stage AV Specs', status: 'needs_detail', notes: 'Mics, projection for Live Crowd Projection, DJ/Foley rigs.' },
-                { id: 'pe-t2', name: 'Acoustic Banding & Sound Bleed Control', status: 'needs_detail', notes: 'Buffer zones between active cyphers and Cosy Moody Room.' }
+                { id: 'pe-1a', name: 'Ground Theatre & Projection AV', status: 'needs_clarification', scope: 'Live Crowd Projection, Foley rigs, mics.', notes: '' },
+                { id: 'pe-1b', name: 'Sound Bleed & Buffer Zones', status: 'needs_clarification', scope: 'Acoustic separation between active and quiet zones.', notes: '' }
               ]
             },
             {
-              id: 'pe-materials',
-              name: 'Workshop Materials & Station Kits',
+              id: 'pe-2',
+              name: 'Station Kits, Consumables & Contingency SOP',
+              scope: 'Consolidates BOMs, 10-min reset kits, and wet-weather indoor pivots.',
+              output: '6. Station BOM & Contingency Playbook',
+              phase: 'Mar (Procurement)',
+              deps: 'Logistics (Consumables & Procurement) by end-Mar',
               status: 'defined',
-              purpose: 'Procure, pack, and replenish consumables for all DIY, reflective, and civic stations.',
-              doc: 'Station Bill of Materials (BOM)',
-              phase: 'Phase 3: Procurement',
-              deps: 'Ops / Logistics (Event Consumables, Procurement & Finance)',
-              depTargets: ['partner-relations'],
-              gaps: 'Finalize per-day replenishment quantities for zine paper, postcards, and mural paint.',
+              notes: 'Includes facilitator briefings and volunteer floaters.',
               tertiaryAreas: [
-                { id: 'pe-t3', name: 'Reflective Station Supplies (Postcards, Pens, Archive Paper)', status: 'defined', notes: 'Includes lockable dropboxes for Unsent/Future Notes.' },
-                { id: 'pe-t4', name: 'Maker & Tinker Kits (Broken Gear, Stencils, Cardboard)', status: 'needs_detail', notes: 'Safety tools for tear-down tables; supervised tool check-out.' },
-                { id: 'pe-t5', name: 'Reset & Turnover Checklists', status: 'defined', notes: '10-minute reset kits per room.' }
-              ]
-            },
-            {
-              id: 'pe-briefings',
-              name: 'Facilitator, Volunteer & Contingency Ops',
-              status: 'needs_detail',
-              purpose: 'Equip station hosts and volunteers with clear run-sheets, safety protocols, and wet-weather pivots.',
-              doc: 'Station Playbook & Wet-Weather SOP',
-              phase: 'Phase 4: Pre-Event Readiness',
-              deps: 'Ops / People (Internal & External Volunteers), Ops / Compliance (Crowd & Fire Safety)',
-              depTargets: ['programme-schedule'],
-              gaps: 'Assign dedicated floaters for high-turnover stations.',
-              tertiaryAreas: [
-                { id: 'pe-t6', name: 'Wet-Weather Indoor Pivot Protocol', status: 'decision_needed', notes: 'Trigger rules and indoor room swaps for outdoor decks.' },
-                { id: 'pe-t7', name: 'Station Host & Volunteer Briefings', status: 'needs_detail', notes: 'Tone, facilitation prompts, and escalation paths.' }
+                { id: 'pe-2a', name: 'Reflective & Maker Station BOM', status: 'defined', scope: 'Postcards, zine paper, supervised tear-down tools.', notes: '' },
+                { id: 'pe-2b', name: 'Wet-Weather Indoor Pivot Protocol', status: 'gap', scope: 'Trigger rules for moving outdoor decks indoors.', notes: '' }
               ]
             }
           ]
@@ -347,53 +524,49 @@
         {
           id: 'partner-relations',
           name: 'Partner Relations',
-          department: 'Curation',
-          status: 'defined',
+          scope: 'Manages partner onboarding, comms cadence, tenant tie-ins, and procurement/policy needs.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'pr-pipeline',
-              name: 'Partner Onboarding & Curation Pipeline',
+              id: 'pr-1',
+              name: 'Onboarding, Discovery & Comms Cadence',
+              scope: 'Guides partners from outreach to confirmation with clear communication frequency.',
+              output: '7. Partner Onboarding & Comms Plan',
+              phase: 'Jan–Feb (Onboarding)',
+              deps: 'Partners (Full List) tracker',
               status: 'defined',
-              purpose: 'Move community groups and tenants smoothly from outreach to confirmed programme slots.',
-              doc: 'Partner Relations & Tenant Engagement System',
-              phase: 'Phase 1–2: Outreach & Lock',
-              deps: 'Partners (Full List) tracker, Programme Concept (pillar fit)',
-              depTargets: ['partners-full-list', 'programme-concept'],
-              gaps: 'Resolve "Stalled for Youth Day" partners (e.g., BlockParty SG, 3ofus).',
+              notes: 'Note: A barbecue was discussed as a possible onboarding idea, not a settled requirement.',
               tertiaryAreas: [
-                { id: 'pr-t1', name: 'Stage 1–2: Outreach & Concept Fit', status: 'defined', notes: 'Screen for authentic youth-culture fit and cross-zone links.' },
-                { id: 'pr-t2', name: 'Stage 3: Curation Confirmation', status: 'defined', notes: 'Lock session format, space needs, and schedule slot.' },
-                { id: 'pr-t3', name: 'Partner Relations Timeline & Milestones', status: 'needs_detail', notes: 'Cut-off dates for tech riders and marketing assets.' }
+                { id: 'pr-1a', name: 'Discovery & Concept Fit Screening', status: 'defined', scope: 'Match collectives to the 3 emotional modes.', notes: '' },
+                { id: 'pr-1b', name: 'Partner Comms Frequency & Milestones', status: 'needs_clarification', scope: 'Set bi-weekly/monthly check-ins and cut-off dates.', notes: '' }
               ]
             },
             {
-              id: 'pr-tenants',
-              name: '*SCAPE Tenant & Business Co-Design',
-              status: 'needs_detail',
-              purpose: 'Integrate *SCAPE tenants (e.g., Innovate 360, Lenovo, F&B) into the festival story while driving mutual footfall.',
-              doc: 'Tenant Engagement & Perks Brief',
-              phase: 'Phase 2: Alignment',
-              deps: 'Ops / Logistics (Venue Management), Companion App (quest checkpoints)',
-              depTargets: ['companion-app', 'wayfinding-navigation'],
-              gaps: 'Confirm tenant-hosted perks and ensure activations never block storefronts.',
+              id: 'pr-2',
+              name: 'Partner Needs, Marketing & Procurement',
+              scope: 'Collects what partners need (space, AV, marketing) and resolves compensation policy.',
+              output: '8. Partner Requirements & Policy Brief',
+              phase: 'Feb–Mar (Consolidation)',
+              deps: 'Logistics (Procurement), Story (Marketing) by Mar',
+              status: 'gap',
+              notes: 'Unresolved: compensation/reimbursement policy for community partners.',
               tertiaryAreas: [
-                { id: 'pr-t4', name: 'Quest Checkpoints & Stamp/QR Tie-Ins', status: 'needs_detail', notes: 'Drive discovery to upper floors and tenant corners.' },
-                { id: 'pr-t5', name: 'Co-Branded Micro-Activations', status: 'decision_needed', notes: 'Align commercial partners with Youth Day tone.' }
+                { id: 'pr-2a', name: 'Marketing & Promo Asset Requests', status: 'needs_clarification', scope: 'Ready for Marketing launch in Apr/May.', notes: '' },
+                { id: 'pr-2b', name: 'Compensation / Reimbursement Policy', status: 'gap', scope: 'Unresolved policy decision needed before Feb lock.', notes: '' }
               ]
             },
             {
-              id: 'pr-scenes',
-              name: 'Subcultural & Community Collective Integration',
-              status: 'defined',
-              purpose: 'Empower DIY collectives (zine makers, skaters, beatmakers, board gamers) to co-create rather than just vend.',
-              doc: 'Community Partner Roster',
-              phase: 'Phase 2–3: Co-Creation',
-              deps: 'Programme Execution (AV & materials), Companion App (Scene Swap Roulette)',
-              depTargets: ['programme-execution'],
-              gaps: 'Pair unlikely collectives for Scene Swap Roulettes.',
+              id: 'pr-3',
+              name: '*SCAPE Tenant & Subcultural Co-Design',
+              scope: 'Integrates *SCAPE tenants and DIY collectives into quests and Scene Swap Roulettes.',
+              output: '9. Tenant & Collective Activation Sheet',
+              phase: 'Feb (Alignment)',
+              deps: 'Companion App (checkpoints), Logistics (Venue)',
+              status: 'needs_clarification',
+              notes: 'Drive footfall without blocking tenant doors.',
               tertiaryAreas: [
-                { id: 'pr-t6', name: 'Scene Swap Roulette Pairings', status: 'needs_detail', notes: 'E.g., board-game group + photography/street-dance crew.' },
-                { id: 'pr-t7', name: 'Shared Load-In & Community Care', status: 'defined', notes: 'Ensure scrappy collectives have easy access and welfare support.' }
+                { id: 'pr-3a', name: 'Tenant Quest Checkpoints & Perks', status: 'needs_clarification', scope: 'Co-designed tie-ins with Innovate 360, Lenovo, etc.', notes: '' },
+                { id: 'pr-3b', name: 'Scene Swap Roulette Pairings', status: 'needs_clarification', scope: 'Pair contrasting collectives (e.g. board games + dance).', notes: '' }
               ]
             }
           ]
@@ -401,54 +574,49 @@
         {
           id: 'companion-app',
           name: 'Companion App',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Supports pre-event framing, live discovery, and post-event retrieval without overloading users.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'ca-pre-live',
+              id: 'ca-1',
               name: 'Pre-Event Framing & Live Discovery',
-              status: 'needs_detail',
-              purpose: 'Help attendees understand the 3 emotional modes before arriving and discover live happenings without FOMO.',
-              doc: 'Companion App Feature Spec',
-              phase: 'Phase 2–3: App Build',
-              deps: 'Programme Concept (3 pillars), Programme Schedule (live times), Wayfinding (QR entry)',
-              depTargets: ['programme-concept', 'programme-schedule', 'wayfinding-navigation'],
-              gaps: 'Decide if app is a lightweight PWA/web-app vs. native download.',
+              scope: 'Orients attendees to the 3 modes and surfaces live schedule & overflow.',
+              output: '10. Companion App Core Spec (MVP)',
+              phase: 'Feb–Mar (Scope Lock)',
+              deps: 'Programme Concept & Schedule by end-Feb',
+              status: 'needs_clarification',
+              notes: 'Prioritise essential features so the app does not become counterproductive.',
               tertiaryAreas: [
-                { id: 'ca-t1', name: 'Mood & Pillar Onboarding Quiz', status: 'needs_detail', notes: 'Recommends starting zones based on current energy.' },
-                { id: 'ca-t2', name: 'Live Schedule & Saturday-Exclusive Drops', status: 'needs_detail', notes: 'Highlights Scene Swap Roulettes and pop-up moments.' },
-                { id: 'ca-t3', name: 'Queue-Free Overflow & Waitlist Pings', status: 'decision_needed', notes: 'Notify users when popular studio workshops have open seats.' }
+                { id: 'ca-1a', name: 'Mood & Pillar Onboarding', status: 'needs_clarification', scope: 'Recommends starting zones.', notes: '' },
+                { id: 'ca-1b', name: 'Queue-Free Overflow & Sat Drops', status: 'gap', scope: 'Waitlist pings for full studio sessions.', notes: '' }
               ]
             },
             {
-              id: 'ca-interactive',
-              name: 'Interactive Quests, Audio & Prompts',
-              status: 'needs_detail',
-              purpose: 'Extend physical stations digitally through sound-based quests, Foley drops, and asynchronous exchanges.',
-              doc: 'Digital Interaction & Prompt Bank',
-              phase: 'Phase 3: Content & Dev',
-              deps: 'Immersion & Placemaking (soundscapes), Partner Relations (tenant checkpoints)',
-              depTargets: ['immersion-placemaking', 'partner-relations'],
-              gaps: 'Confirm moderation workflow for user-submitted Commute Soundtracks & projection prompts.',
+              id: 'ca-2',
+              name: 'Interactive Quests & Async Exchanges',
+              scope: 'Hosts sound quests, Foley drops, and digital extensions of physical stations.',
+              output: '11. Digital Prompt & Quest Bank',
+              phase: 'Mar (Content)',
+              deps: 'Immersion (Soundscapes), Partner Relations',
+              status: 'needs_clarification',
+              notes: 'Keep interactions lightweight.',
               tertiaryAreas: [
-                { id: 'ca-t4', name: 'Commute Soundtrack & Route Notes', status: 'defined', notes: 'Submit and listen to what keeps youth sane on 45-min MRT/bus rides.' },
-                { id: 'ca-t5', name: 'Foley Sample Drops & Music Voting', status: 'needs_detail', notes: 'Download ambient venue sounds or vote on live jam mixes.' },
-                { id: 'ca-t6', name: 'Asynchronous Advice & Note Exchange', status: 'needs_detail', notes: 'Digital companion to the physical Anonymous Advice wall.' }
+                { id: 'ca-2a', name: 'Commute Soundtrack & Foley Drops', status: 'defined', scope: 'Audio submissions and jam voting.', notes: '' },
+                { id: 'ca-2b', name: 'Async Advice & Note Exchange', status: 'needs_clarification', scope: 'Digital companion to physical advice wall.', notes: '' }
               ]
             },
             {
-              id: 'ca-post-event',
-              name: 'Post-Event Retrieval & Memory Archive',
-              status: 'decision_needed',
-              purpose: 'Keep the festival alive after Monday by letting attendees retrieve voice notes, photos, and future-self letters.',
-              doc: 'Post-Event Data & Privacy Plan (TBD)',
-              phase: 'Phase 3–4: Testing & Launch',
-              deps: 'Ops / Compliance (Research, Data, & Consent), Story (Post Events)',
-              depTargets: ['programme-concept'],
-              gaps: 'PDPA / consent flow for Recording Telephone voice notes and Living Archive.',
+              id: 'ca-3',
+              name: 'Post-Event Retrieval & PDPA Consent',
+              scope: 'Lets attendees retrieve voice notes and future-self letters safely.',
+              output: '12. App Data & Consent Flow',
+              phase: 'Mar–Apr (Compliance)',
+              deps: 'Compliance (Research, Data, & Consent) by Mar',
+              status: 'gap',
+              notes: 'Must align with PDPA rules.',
               tertiaryAreas: [
-                { id: 'ca-t7', name: 'Personalised Festival Recap & Keepsake', status: 'decision_needed', notes: 'Downloadable summary of stations visited & notes.' },
-                { id: 'ca-t8', name: 'Consent & Data Retention Controls', status: 'decision_needed', notes: 'Must align with Compliance (Research, Data, & Consent).' }
+                { id: 'ca-3a', name: 'Personalised Keepsake Recap', status: 'gap', scope: 'Downloadable summary of stations visited.', notes: '' },
+                { id: 'ca-3b', name: 'Consent & Retention Controls', status: 'gap', scope: 'Sign-off from Compliance team.', notes: '' }
               ]
             }
           ]
@@ -456,53 +624,35 @@
         {
           id: 'wayfinding-navigation',
           name: 'Wayfinding & Navigation',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Guides arrivals, vertical movement, *SCAPE–Grange House links, and calm closing exits.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'wn-orientation',
+              id: 'wn-1',
               name: 'Arrival Orientation & Physical Signage',
+              scope: 'Eliminates entrance bottlenecks with You Are Here totems and zone colour-coding.',
+              output: '13. Signage & Wayfinding Map',
+              phase: 'Mar (Spatial Design)',
+              deps: 'Story (Visual Identity), Logistics (Venue)',
               status: 'defined',
-              purpose: 'Eliminate entrance bottlenecks with instant "You Are Here" clarity and clear sightlines.',
-              doc: 'Signage & Wayfinding Placement Map',
-              phase: 'Phase 3: Spatial Design',
-              deps: 'Ops / Logistics (Venue Management), Story (Brand & Visual Identity)',
-              depTargets: ['immersion-placemaking'],
-              gaps: 'Confirm signage mounting rules with *SCAPE building management.',
+              notes: 'Include QR code for Companion App.',
               tertiaryAreas: [
-                { id: 'wn-t1', name: 'Main Entrance "You Are Here" Totems', status: 'defined', notes: 'Event overview + QR code for Companion App.' },
-                { id: 'wn-t2', name: 'Corridor & Stairwell Floor Decals', status: 'needs_detail', notes: 'Turn transit paths into micro-discovery without choke points.' },
-                { id: 'wn-t3', name: 'Zone Identity Colour-Coding', status: 'defined', notes: 'Visual link to the 3 emotional pillars.' }
+                { id: 'wn-1a', name: 'Entrance "You Are Here" Totems', status: 'defined', scope: 'Overview map + App QR.', notes: '' },
+                { id: 'wn-1b', name: 'Corridor & Stairwell Decals', status: 'needs_clarification', scope: 'Encourage stair use to relieve lifts.', notes: '' }
               ]
             },
             {
-              id: 'wn-flow',
-              name: 'Crowd Flow, Verticality & Grange House Link',
-              status: 'needs_detail',
-              purpose: 'Pull footfall beyond the ground floor and smoothly bridge *SCAPE to Grange House on Sun–Mon.',
-              doc: 'Crowd Flow & Cross-Venue Routing Plan',
-              phase: 'Phase 3: Ops Alignment',
-              deps: 'Ops / People (Guest Flow), Ops / Compliance (Crowd & Fire Safety)',
-              depTargets: ['programme-schedule'],
-              gaps: 'Design weather-proof directional signage between *SCAPE and Grange House.',
+              id: 'wn-2',
+              name: 'Cross-Venue Flow & Closing Dispersal',
+              scope: 'Bridges *SCAPE to Grange House (Sun–Mon) and guides calm evening exits.',
+              output: '14. Crowd Flow & Dispersal Plan',
+              phase: 'Mar–Apr (Ops)',
+              deps: 'People (Guest Flow), Compliance (Crowd Safety)',
+              status: 'needs_clarification',
+              notes: 'Coordinate last-mile MRT/bus pointers.',
               tertiaryAreas: [
-                { id: 'wn-t4', name: 'Stairwell-First Load Distribution', status: 'defined', notes: 'Encourage stair use to relieve elevator queues.' },
-                { id: 'wn-t5', name: '*SCAPE ↔ Grange House Connector Route', status: 'decision_needed', notes: 'Active only Sunday & Monday; needs clear marshaling.' }
-              ]
-            },
-            {
-              id: 'wn-closing',
-              name: 'Event Closing & Exit Navigation',
-              status: 'needs_detail',
-              purpose: 'Guide attendees safely and calmly out of the venue at closing without losing the reflective mood.',
-              doc: 'Closing Dispersal Signage Plan',
-              phase: 'Phase 4: Pre-Event Readiness',
-              deps: 'Ops / People (Guest Services), Ops / Compliance (Security)',
-              depTargets: ['programme-execution'],
-              gaps: 'Coordinate exit signage with MRT/bus last-mile directions.',
-              tertiaryAreas: [
-                { id: 'wn-t6', name: 'Exit & Last-Mile Transit Pointers', status: 'needs_detail', notes: 'Clear pointers to Somerset MRT and bus stops.' },
-                { id: 'wn-t7', name: 'Post-Ritual Dispersal Cues', status: 'needs_detail', notes: 'Gentle lighting and volunteer-guided exit.' }
+                { id: 'wn-2a', name: '*SCAPE ↔ Grange House Connector', status: 'gap', scope: 'Weather-proof Sun–Mon directional signage.', notes: '' },
+                { id: 'wn-2b', name: 'Closing & Last-Mile Transit Cues', status: 'needs_clarification', scope: 'Pointers to Somerset MRT.', notes: '' }
               ]
             }
           ]
@@ -510,53 +660,35 @@
         {
           id: 'immersion-placemaking',
           name: 'Immersion & Placemaking',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Shapes sensory mood, acoustic airlocks, and local Singaporean neighbourhood anchoring.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'ip-sensory',
+              id: 'ip-1',
               name: 'Acoustic Banding & Sensory Airlocks',
-              status: 'needs_detail',
-              purpose: 'Shape how *SCAPE feels across zones using soundscapes, scent, lighting, and transitional airlocks.',
-              doc: 'Sensory & Soundscape Architecture',
-              phase: 'Phase 2–3: Spatial & Audio',
-              deps: 'Programme Concept (3 modes), Programme Execution (AV & sound)',
-              depTargets: ['programme-concept', 'programme-execution'],
-              gaps: 'Test airlock effectiveness between loud ground-floor zones and quiet rooms.',
+              scope: 'Uses soundscapes, scent, and lighting buffers to separate high-energy and quiet zones.',
+              output: '15. Sensory & Soundscape Brief',
+              phase: 'Feb–Mar (Design)',
+              deps: 'Programme Execution (AV), Programme Concept',
+              status: 'needs_clarification',
+              notes: 'Includes calmer evening closing soundscape.',
               tertiaryAreas: [
-                { id: 'ip-t1', name: 'Airlock Transitions Between Zones', status: 'needs_detail', notes: 'Visual/lighting/curtain buffers to reset visitor mood.' },
-                { id: 'ip-t2', name: 'Scent & Texture Grounds', status: 'defined', notes: 'Botanical scents, smooth stones, raw timber, woven fabrics.' },
-                { id: 'ip-t3', name: 'Calmer Closing Soundscape', status: 'needs_detail', notes: 'Gradual tempo drop into evening finale.' }
+                { id: 'ip-1a', name: 'Zone Transition Airlocks', status: 'needs_clarification', scope: 'Lighting/curtain buffers between zones.', notes: '' },
+                { id: 'ip-1b', name: 'Scent & Texture Grounds', status: 'defined', scope: 'Botanical scents, stones, raw timber.', notes: '' }
               ]
             },
             {
-              id: 'ip-local',
-              name: 'Local & Neighbourhood Anchoring',
+              id: 'ip-2',
+              name: 'Local Anchoring & Wet-Weather Styling',
+              scope: 'Grounds *SCAPE in MRT/HDB memory and keeps covered rain routes intentional.',
+              output: '16. Spatial Fabrication & Rain-Route Plan',
+              phase: 'Mar (Fabrication)',
+              deps: 'Logistics (Event Staging), Story (Visuals)',
               status: 'defined',
-              purpose: 'Ground *SCAPE in Singaporean youth memory—MRT lines, HDB blocks, and hawker culture.',
-              doc: 'Neighbourhood Commons Spatial Brief',
-              phase: 'Phase 2–3: Fabrication',
-              deps: 'Story (Brand & Visual Identity), Partner Relations (local artists)',
-              depTargets: ['partner-relations'],
-              gaps: 'Confirm wall/floor dimensions for the giant MRT & HDB Block Atlas.',
+              notes: 'Confirm wall dimensions for MRT & HDB Block Atlas.',
               tertiaryAreas: [
-                { id: 'ip-t4', name: 'MRT & HDB Block Atlas Installation', status: 'defined', notes: 'Interactive physical map with coloured pins & story cards.' },
-                { id: 'ip-t5', name: 'Consolidated Drop Zones & Seating', status: 'needs_detail', notes: 'Cushioned corners for Side-by-Side Stillness.' }
-              ]
-            },
-            {
-              id: 'ip-weather',
-              name: 'Active Stages & Wet-Weather Placemaking',
-              status: 'decision_needed',
-              purpose: 'Ensure covered walkways and outdoor decks feel intentional even if rain forces a pivot.',
-              doc: 'Wet-Weather Spatial Contingency',
-              phase: 'Phase 3: Production',
-              deps: 'Ops / Logistics (Event Staging), Wayfinding (corridor flow)',
-              depTargets: ['wayfinding-navigation'],
-              gaps: 'Confirm budget for rain-cover tarps and covered-route lighting.',
-              tertiaryAreas: [
-                { id: 'ip-t6', name: 'Covered Wet-Weather Route Styling', status: 'needs_detail', notes: 'Keep atmosphere cohesive during rain.' },
-                { id: 'ip-t7', name: 'Golden/Blue Hour Outdoor Lighting', status: 'decision_needed', notes: 'String lights/ambience for after 5:00 PM.' }
+                { id: 'ip-2a', name: 'MRT & HDB Block Atlas', status: 'defined', scope: 'Interactive physical map with pins & stories.', notes: '' },
+                { id: 'ip-2b', name: 'Covered Wet-Weather Route Styling', status: 'needs_clarification', scope: 'Cohesive lighting/ambience during rain.', notes: '' }
               ]
             }
           ]
@@ -564,52 +696,35 @@
         {
           id: 'partners-full-list',
           name: 'Partners (Full List)',
-          department: 'Curation',
-          status: 'needs_detail',
+          scope: 'Tracks confirmed, in-progress, and stalled partners from YD26 alumni and new outreach.',
+          status: 'needs_clarification',
           secondaryAreas: [
             {
-              id: 'pfl-confirmed',
-              name: 'Confirmed Community & Tenant Partners',
+              id: 'pfl-1',
+              name: 'Confirmed & Returning YD26 Roster',
+              scope: 'Maintains confirmed community & tenant partners (City Sprouts, Playnting, Innovate 360, Lenovo, etc.).',
+              output: '17. YD2027 Master Partner Tracker',
+              phase: 'Jan–Mar (Ongoing)',
+              deps: 'Partner Relations (Stage 3 confirmation)',
               status: 'defined',
-              purpose: 'Track and support all confirmed partners (e.g., City Sprouts, Playnting, Innovate 360, Maroon, grovve, Music Corner, Book Bar, SpaceCraft, Project Obscura, Lenovo).',
-              doc: 'YD2027 Partner Tracker (Confirmed Tab)',
-              phase: 'Ongoing (Phase 1–4)',
-              deps: 'Partner Relations (Stage 3 confirmation), Programme Schedule (slot assignment)',
-              depTargets: ['partner-relations', 'programme-schedule'],
-              gaps: 'Verify YD26 returning partners’ updated space & power needs.',
+              notes: 'Verify updated space & power needs.',
               tertiaryAreas: [
-                { id: 'pfl-t1', name: 'Community Collectives (City Sprouts, Playnting, SpaceCraft, etc.)', status: 'defined', notes: 'Assign to Scrappy/Subcultural or Neighbourhood Commons.' },
-                { id: 'pfl-t2', name: 'Tenant / Business Partners (Innovate 360, Lenovo, Book Bar)', status: 'defined', notes: 'Coordinate storefront tie-ins and perks.' }
+                { id: 'pfl-1a', name: 'Confirmed Community Collectives', status: 'defined', scope: 'Maroon, grovve, Music Corner, SpaceCraft, Project Obscura.', notes: '' },
+                { id: 'pfl-1b', name: 'Confirmed Tenant / Business Partners', status: 'defined', scope: 'Innovate 360, Lenovo, Book Bar.', notes: '' }
               ]
             },
             {
-              id: 'pfl-in-progress',
-              name: 'In-Progress & Stalled Partner Follow-Ups',
-              status: 'decision_needed',
-              purpose: 'Resolve pending and stalled partners (e.g., Repeat Offence, NUS Skating, WSSA Singapore, BlockParty SG, 3ofus) before schedule lock.',
-              doc: 'YD2027 Partner Tracker (Follow-Up Queue)',
-              phase: 'Phase 1–2: Cut-Off',
-              deps: 'Partner Relations (outreach leads), Programme Schedule (backup slots)',
-              depTargets: ['partner-relations'],
-              gaps: 'Set hard cut-off date to release stalled slots to waitlist partners.',
+              id: 'pfl-2',
+              name: 'In-Progress & Stalled Partner Resolution',
+              scope: 'Resolves pending/stalled partners (Repeat Offence, WSSA, BlockParty SG, 3ofus) before cut-off.',
+              output: '17. YD2027 Master Partner Tracker',
+              phase: 'Jan–Feb (Cut-Off)',
+              deps: 'Programme Schedule (backup slots)',
+              status: 'gap',
+              notes: 'Set hard cut-off date to release stalled slots.',
               tertiaryAreas: [
-                { id: 'pfl-t3', name: 'In-Progress Negotiations (Repeat Offence, WSSA Singapore)', status: 'needs_detail', notes: 'Follow up on concept fit & availability.' },
-                { id: 'pfl-t4', name: 'Stalled for Youth Day (BlockParty SG, 3ofus)', status: 'decision_needed', notes: 'Decide whether to re-engage or replace.' }
-              ]
-            },
-            {
-              id: 'pfl-history',
-              name: 'YD26 Alumni & New Partner Balance',
-              status: 'defined',
-              purpose: 'Maintain a healthy mix of returning YD26 partners and fresh YD27 voices across all 3 days.',
-              doc: 'Partner Diversity & History Audit',
-              phase: 'Phase 1: Curation Strategy',
-              deps: 'Programme Concept (multi-worldview expansion)',
-              depTargets: ['programme-concept'],
-              gaps: 'Identify underrepresented youth subcultures still missing from the roster.',
-              tertiaryAreas: [
-                { id: 'pfl-t5', name: 'Returning YD26 Partners', status: 'defined', notes: 'Leverage familiarity while refreshing their activation format.' },
-                { id: 'pfl-t6', name: 'New YD27 Voices & Gap-Filling', status: 'needs_detail', notes: 'Target new civic, sensory, and music collectives.' }
+                { id: 'pfl-2a', name: 'In-Progress Negotiations', status: 'needs_clarification', scope: 'Repeat Offence, NUS Skating, WSSA Singapore.', notes: '' },
+                { id: 'pfl-2b', name: 'Stalled for Youth Day', status: 'gap', scope: 'BlockParty SG, 3ofus — re-engage or replace.', notes: '' }
               ]
             }
           ]
@@ -618,150 +733,87 @@
     };
 
     let state = loadData();
-    let currentView = 'treemap';
-    let showDeps = true;
+    let currentView = 'tree';
+    let showTertiary = true;
 
     function loadData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) return JSON.parse(s);
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
-
     function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
-
     function resetData() {
-      if (!confirm('Reset all edits back to the default Youth Day Curation map?')) return;
+      if (!confirm('Reset all edits to default?')) return;
       state = JSON.parse(JSON.stringify(DEFAULT_DATA));
       saveData();
       populatePrimaryFilter();
       render();
     }
-
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'youth-day-curation-map.json';
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yd27-curation-map.json';
       a.click();
-      URL.revokeObjectURL(url);
     }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
+    function importJSON(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
         try {
-          const parsed = JSON.parse(e.target.result);
+          const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.primaryAreas)) {
             state = parsed;
             saveData();
             populatePrimaryFilter();
             render();
-          } else {
-            alert('Invalid JSON format.');
           }
-        } catch (err) {
-          alert('Could not parse JSON file.');
-        }
+        } catch (err) { alert('Invalid JSON'); }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
 
-    function setView(view) {
-      currentView = view;
+    function setView(v) {
+      currentView = v;
+      document.getElementById('btn-tree').className = v === 'tree' ? 'active' : '';
+      document.getElementById('btn-workplan').className = v === 'workplan' ? 'active' : '';
       render();
     }
-
-    function toggleDependencies() {
-      showDeps = !showDeps;
-      document.getElementById('btn-deps').textContent = `Dashed Dependencies: ${showDeps ? 'ON' : 'OFF'}`;
+    function toggleTertiary() {
+      showTertiary = !showTertiary;
+      document.getElementById('btn-tertiary-toggle').textContent = `Tertiary: ${showTertiary ? 'Expanded' : 'Collapsed'}`;
       render();
     }
-
-    function statusBadge(status) {
-      const map = {
-        defined: { label: 'Defined', cls: 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30' },
-        needs_detail: { label: 'Needs Detail', cls: 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/30' },
-        decision_needed: { label: 'Decision Needed', cls: 'bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/30' }
-      };
-      const s = map[status] || map.needs_detail;
-      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-medium ${s.cls}">${s.label}</span>`;
+    function badge(status) {
+      const labels = { defined: 'Defined', needs_clarification: 'Needs Clarification', gap: 'Gap to Investigate' };
+      const cls = `badge badge-${status || 'needs_clarification'}`;
+      return `<span class="${cls}">${labels[status] || 'Needs Clarification'}</span>`;
     }
-
     function populatePrimaryFilter() {
       const sel = document.getElementById('filter-primary');
-      const current = sel.value;
+      const val = sel.value;
       sel.innerHTML = '<option value="all">All 8 Primary Areas</option>' +
         state.primaryAreas.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+      if ([...sel.options].some(o => o.value === val)) sel.value = val;
     }
 
-    function updateViewButtons() {
-      const tBtn = document.getElementById('btn-view-treemap');
-      const fBtn = document.getElementById('btn-view-flowchart');
-      if (currentView === 'treemap') {
-        tBtn.className = 'px-3 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
-        fBtn.className = 'px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
-      } else {
-        fBtn.className = 'px-3 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]';
-        tBtn.className = 'px-3 py-1.5 rounded-md font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
-      }
-    }
-
-    function renderStats() {
-      let secCount = 0, terCount = 0, decCount = 0, defCount = 0;
-      state.primaryAreas.forEach(p => {
-        p.secondaryAreas.forEach(s => {
-          secCount++;
-          if (s.status === 'decision_needed') decCount++;
-          if (s.status === 'defined') defCount++;
-          s.tertiaryAreas.forEach(t => {
-            terCount++;
-            if (t.status === 'decision_needed') decCount++;
-          });
-        });
-      });
-      document.getElementById('stats-bar').innerHTML = `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Primary Areas (Tabs)</div>
-          <div class="text-lg font-bold mt-0.5">${state.primaryAreas.length}</div>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Secondary Areas (Equal Units)</div>
-          <div class="text-lg font-bold mt-0.5">${secCount}</div>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Tertiary Components</div>
-          <div class="text-lg font-bold mt-0.5">${terCount}</div>
-        </div>
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-[var(--muted-foreground)]">Decisions Needed</div>
-          <div class="text-lg font-bold mt-0.5 text-[var(--error)]">${decCount}</div>
-        </div>
-      `;
-    }
-
-    function getFilteredPrimaries() {
+    function getFiltered() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const pf = document.getElementById('filter-primary').value;
       const sf = document.getElementById('filter-status').value;
-
       return state.primaryAreas
         .filter(p => pf === 'all' || p.id === pf)
         .map(p => {
           const secs = p.secondaryAreas.filter(s => {
-            const statusMatch = sf === 'all' || s.status === sf || s.tertiaryAreas.some(t => t.status === sf);
-            if (!statusMatch) return false;
+            const sm = sf === 'all' || s.status === sf || s.tertiaryAreas.some(t => t.status === sf);
+            if (!sm) return false;
             if (!q) return true;
-            const hay = `${p.name} ${s.name} ${s.purpose} ${s.deps} ${s.gaps} ${s.tertiaryAreas.map(t => t.name + ' ' + (t.notes || '')).join(' ')}`.toLowerCase();
+            const hay = `${p.name} ${s.name} ${s.scope} ${s.output} ${s.deps} ${s.tertiaryAreas.map(t => t.name).join(' ')}`.toLowerCase();
             return hay.includes(q);
           });
           return { ...p, secondaryAreas: secs };
@@ -770,271 +822,169 @@
     }
 
     function render() {
-      updateViewButtons();
-      renderStats();
-      const container = document.getElementById('canvas-container');
-      const primaries = getFilteredPrimaries();
-
-      if (currentView === 'treemap') {
-        renderTreemap(container, primaries);
-      } else {
-        renderFlowchart(container, primaries);
-      }
-    }
-
-    function renderTreemap(container, primaries) {
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          ${primaries.map(p => `
-            <section class="bg-[var(--card)] border-2 border-[var(--border)] rounded-xl p-4 flex flex-col gap-3" data-primary-id="${p.id}">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] text-[11px] font-bold uppercase">Primary</span>
-                  <h2 class="text-base font-bold truncate cursor-pointer hover:underline" onclick="openPrimaryModal('${p.id}')">${p.name}</h2>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  ${statusBadge(p.status)}
-                  <button onclick="addSecondary('${p.id}')" class="px-2 py-1 rounded border border-[var(--border)] text-[11px] font-medium hover:bg-[var(--accent)]">+ Secondary</button>
-                </div>
-              </div>
-
-              <!-- Equal-sized Secondary Area Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
-                ${p.secondaryAreas.map(s => `
-                  <div class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 flex flex-col justify-between gap-2 min-h-[210px] cursor-pointer hover:border-[var(--primary)]"
-                       onclick="openSecondaryModal('${p.id}', '${s.id}')">
-                    <div>
-                      <div class="flex items-start justify-between gap-1.5 mb-1.5">
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Secondary</span>
-                        ${statusBadge(s.status)}
-                      </div>
-                      <h3 class="text-xs font-bold leading-snug mb-1.5">${s.name}</h3>
-                      <p class="text-[11px] text-[var(--muted-foreground)] line-clamp-2 mb-2">${s.purpose}</p>
-                    </div>
-
-                    <!-- Tertiary Boxes -->
-                    <div class="flex flex-col gap-1 pt-2 border-t border-[var(--card-border)]">
-                      ${s.tertiaryAreas.map(t => `
-                        <div onclick="event.stopPropagation(); openTertiaryModal('${p.id}', '${s.id}', '${t.id}')"
-                             class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] text-[11px] flex items-center justify-between gap-1.5">
-                          <span class="truncate">${t.name}</span>
-                          <span class="w-2 h-2 rounded-full shrink-0 ${t.status === 'defined' ? 'bg-[var(--success)]' : t.status === 'decision_needed' ? 'bg-[var(--error)]' : 'bg-[var(--warning)]'}"></span>
-                        </div>
-                      `).join('')}
-                      <button onclick="event.stopPropagation(); addTertiary('${p.id}', '${s.id}')"
-                              class="text-[11px] text-[var(--muted-foreground)] hover:text-[var(--primary)] text-left px-1 pt-0.5">+ Add tertiary</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function renderFlowchart(container, primaries) {
-      container.innerHTML = `
-        <div class="relative bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 overflow-x-auto">
-          <svg id="dep-svg" class="dep-overlay absolute inset-0 w-full h-full z-10"></svg>
-
-          <!-- Root Node -->
-          <div class="flex justify-center mb-6 relative z-20">
-            <div class="px-6 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm tracking-wide shadow-md">
-              ${state.title}
+      const main = document.getElementById('main-content');
+      const primaries = getFiltered();
+      if (currentView === 'tree') {
+        main.innerHTML = `
+          <div class="tree-root">
+            <div class="root-banner">
+              <span>YOUTH DAY CURATION (8 Primary Areas)</span>
+              <span style="font-size:12px; font-weight:400; opacity:0.85;">Click any box to edit Scope, Output, Status, or Notes</span>
             </div>
-          </div>
-
-          <!-- Solid Hierarchy Columns -->
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 relative z-20">
             ${primaries.map(p => `
-              <div id="flow-primary-${p.id}" class="flex flex-col gap-3 border-t-2 border-[var(--foreground)] pt-3">
-                <div class="flex items-center justify-between gap-2 bg-[var(--background)] border-2 border-[var(--foreground)] rounded-lg p-2.5 cursor-pointer"
-                     onclick="openPrimaryModal('${p.id}')">
-                  <span class="text-xs font-bold">${p.name}</span>
-                  ${statusBadge(p.status)}
+              <section class="primary-row">
+                <div class="primary-box">
+                  <div class="level-tag">Primary Area</div>
+                  <h2 onclick="openModal('primary','${p.id}')">${p.name}</h2>
+                  <div style="margin-bottom:8px;">${badge(p.status)}</div>
+                  <div class="meta-line"><span class="meta-label">Scope:</span> ${p.scope}</div>
+                  <button onclick="addSecondary('${p.id}')" style="margin-top:10px; font-size:11px; padding:4px 8px;">+ Add Secondary</button>
                 </div>
-
-                <div class="flex flex-col gap-2.5 pl-3 border-l-2 border-[var(--foreground)]">
+                <div class="secondary-grid">
                   ${p.secondaryAreas.map(s => `
-                    <div id="flow-sec-${s.id}" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 cursor-pointer hover:border-[var(--primary)]"
-                         onclick="openSecondaryModal('${p.id}', '${s.id}')">
-                      <div class="flex items-center justify-between gap-1.5 mb-1">
-                        <span class="text-xs font-semibold">${s.name}</span>
-                        ${statusBadge(s.status)}
+                    <div class="secondary-card" onclick="openModal('secondary','${p.id}','${s.id}')">
+                      <div class="card-head">
+                        <h3>${s.name}</h3>
+                        ${badge(s.status)}
                       </div>
-                      <div class="text-[11px] text-[var(--muted-foreground)] mb-1.5">Phase: ${s.phase || 'TBD'}</div>
-                      <div class="flex flex-col gap-1 pl-2 border-l border-[var(--muted-foreground)]/40">
-                        ${s.tertiaryAreas.map(t => `
-                          <div onclick="event.stopPropagation(); openTertiaryModal('${p.id}', '${s.id}', '${t.id}')"
-                               class="text-[11px] px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] truncate">
-                            ${t.name}
-                          </div>
-                        `).join('')}
-                      </div>
+                      <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
+                      <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
+                      ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
+                      ${showTertiary ? `
+                        <div class="tertiary-list">
+                          ${s.tertiaryAreas.map(t => `
+                            <div class="tertiary-item" onclick="event.stopPropagation(); openModal('tertiary','${p.id}','${s.id}','${t.id}')">
+                              <span>${t.name}</span>
+                              ${badge(t.status)}
+                            </div>
+                          `).join('')}
+                          <button onclick="event.stopPropagation(); addTertiary('${p.id}','${s.id}')" style="align-self:flex-start; font-size:11px; padding:3px 7px;">+ Add Tertiary</button>
+                        </div>
+                      ` : `<div class="meta-line"><span class="meta-label">Includes:</span> ${s.tertiaryAreas.length} components (collapsed)</div>`}
                     </div>
                   `).join('')}
                 </div>
-              </div>
+              </section>
             `).join('')}
           </div>
-        </div>
-      `;
-
-      if (showDeps) {
-        requestAnimationFrame(() => drawDependencyArrows(primaries));
+        `;
+      } else {
+        const rows = [];
+        primaries.forEach(p => {
+          p.secondaryAreas.forEach(s => {
+            rows.push({ primary: p.name, pId: p.id, ...s });
+          });
+        });
+        main.innerHTML = `
+          <div class="timeline-grid">
+            <div class="phase-card">
+              <h3>Jan – Feb: 80% Curation &amp; Final Plan</h3>
+              <p>Settle ~80% of curation, run Partner Relations onboarding/discovery, and aim for a final plan by end-February.</p>
+            </div>
+            <div class="phase-card">
+              <h3>March: Detail &amp; Procurement</h3>
+              <p>Detailed spatial/AV planning, Station BOMs, and procurement consolidation with Logistics.</p>
+            </div>
+            <div class="phase-card">
+              <h3>April – May: Marketing &amp; Readiness</h3>
+              <p>Marketing launches (Apr/May), partner promo assets live, and volunteer/station briefings.</p>
+            </div>
+          </div>
+          <div class="workplan-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Consolidated Working Output</th>
+                  <th>Primary &amp; Secondary Area</th>
+                  <th>Phase / Timing</th>
+                  <th>Needs Input From (Cross-Team)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr style="cursor:pointer" onclick="openModal('secondary','${r.pId}','${r.id}')">
+                    <td><strong>${r.output || 'TBD'}</strong></td>
+                    <td><span style="color:var(--muted); font-size:11px;">${r.primary}</span><br/>${r.name}</td>
+                    <td>${r.phase || 'TBD'}</td>
+                    <td><span style="color:var(--dep-color);">${r.deps || '—'}</span></td>
+                    <td>${badge(r.status)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
       }
     }
 
-    function drawDependencyArrows(primaries) {
-      const svg = document.getElementById('dep-svg');
-      if (!svg) return;
-      const parentRect = svg.getBoundingClientRect();
-      let paths = `
-        <defs>
-          <marker id="arrowhead" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
-            <polygon points="0 0, 7 2.5, 0 5" fill="var(--primary)" opacity="0.65" />
-          </marker>
-        </defs>
-      `;
-
-      primaries.forEach(p => {
-        p.secondaryAreas.forEach(s => {
-          if (!s.depTargets || !s.depTargets.length) return;
-          const fromEl = document.getElementById(`flow-sec-${s.id}`);
-          if (!fromEl) return;
-          const fromR = fromEl.getBoundingClientRect();
-          const x1 = fromR.right - parentRect.left;
-          const y1 = fromR.top + fromR.height / 2 - parentRect.top;
-
-          s.depTargets.forEach(targetId => {
-            const toEl = document.getElementById(`flow-primary-${targetId}`);
-            if (!toEl) return;
-            const toR = toEl.getBoundingClientRect();
-            const x2 = toR.left + toR.width / 2 - parentRect.left;
-            const y2 = toR.top + 16 - parentRect.top;
-            const cx = (x1 + x2) / 2;
-            const cy = Math.min(y1, y2) - 28;
-            paths += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.55" marker-end="url(#arrowhead)" />`;
-          });
-        });
-      });
-      svg.innerHTML = paths;
-    }
-
-    // Modal & Editing Logic
-    function openPrimaryModal(pId) {
+    function openModal(level, pId, sId, tId) {
       const p = state.primaryAreas.find(x => x.id === pId);
-      if (!p) return;
-      document.getElementById('edit-level').value = 'primary';
-      document.getElementById('edit-primary-id').value = pId;
-      document.getElementById('modal-level-badge').textContent = 'Primary Area of Work';
-      document.getElementById('modal-title').textContent = p.name;
-      document.getElementById('field-name').value = p.name;
-      document.getElementById('field-status').value = p.status;
-      document.getElementById('secondary-fields').classList.add('hidden');
-      document.getElementById('tertiary-fields').classList.add('hidden');
-      document.getElementById('btn-delete-node').classList.add('hidden');
-      document.getElementById('editor-modal').classList.remove('hidden');
-    }
+      const s = sId ? p?.secondaryAreas.find(x => x.id === sId) : null;
+      const t = tId ? s?.tertiaryAreas.find(x => x.id === tId) : null;
+      const obj = level === 'primary' ? p : level === 'secondary' ? s : t;
+      if (!obj) return;
 
-    function openSecondaryModal(pId, sId) {
-      const p = state.primaryAreas.find(x => x.id === pId);
-      const s = p?.secondaryAreas.find(x => x.id === sId);
-      if (!s) return;
-      document.getElementById('edit-level').value = 'secondary';
-      document.getElementById('edit-primary-id').value = pId;
-      document.getElementById('edit-secondary-id').value = sId;
-      document.getElementById('modal-level-badge').textContent = `Secondary Area • ${p.name}`;
-      document.getElementById('modal-title').textContent = s.name;
-      document.getElementById('field-name').value = s.name;
-      document.getElementById('field-status').value = s.status;
-      document.getElementById('field-purpose').value = s.purpose || '';
-      document.getElementById('field-doc').value = s.doc || 'TBD';
-      document.getElementById('field-phase').value = s.phase || '';
-      document.getElementById('field-deps').value = s.deps || '';
-      document.getElementById('field-dep-targets').value = (s.depTargets || []).join(', ');
-      document.getElementById('field-gaps').value = s.gaps || '';
-      document.getElementById('secondary-fields').classList.remove('hidden');
-      document.getElementById('tertiary-fields').classList.add('hidden');
-      document.getElementById('btn-delete-node').classList.remove('hidden');
-      document.getElementById('editor-modal').classList.remove('hidden');
-    }
+      document.getElementById('edit-level').value = level;
+      document.getElementById('edit-p').value = pId || '';
+      document.getElementById('edit-s').value = sId || '';
+      document.getElementById('edit-t').value = tId || '';
+      document.getElementById('modal-badge').textContent = level.toUpperCase() + ' AREA';
+      document.getElementById('modal-title').textContent = obj.name;
+      document.getElementById('f-name').value = obj.name;
+      document.getElementById('f-status').value = obj.status || 'needs_clarification';
+      document.getElementById('f-scope').value = obj.scope || '';
+      document.getElementById('f-notes').value = obj.notes || '';
 
-    function openTertiaryModal(pId, sId, tId) {
-      const p = state.primaryAreas.find(x => x.id === pId);
-      const s = p?.secondaryAreas.find(x => x.id === sId);
-      const t = s?.tertiaryAreas.find(x => x.id === tId);
-      if (!t) return;
-      document.getElementById('edit-level').value = 'tertiary';
-      document.getElementById('edit-primary-id').value = pId;
-      document.getElementById('edit-secondary-id').value = sId;
-      document.getElementById('edit-tertiary-id').value = tId;
-      document.getElementById('modal-level-badge').textContent = `Tertiary Component • ${s.name}`;
-      document.getElementById('modal-title').textContent = t.name;
-      document.getElementById('field-name').value = t.name;
-      document.getElementById('field-status').value = t.status;
-      document.getElementById('field-notes').value = t.notes || '';
-      document.getElementById('secondary-fields').classList.add('hidden');
-      document.getElementById('tertiary-fields').classList.remove('hidden');
-      document.getElementById('btn-delete-node').classList.remove('hidden');
-      document.getElementById('editor-modal').classList.remove('hidden');
+      const secFields = document.getElementById('sec-only-fields');
+      if (level === 'secondary') {
+        secFields.style.display = 'flex';
+        document.getElementById('f-output').value = obj.output || '';
+        document.getElementById('f-phase').value = obj.phase || '';
+        document.getElementById('f-deps').value = obj.deps || '';
+      } else {
+        secFields.style.display = 'none';
+      }
+      document.getElementById('btn-del').style.display = level === 'primary' ? 'none' : 'inline-block';
+      document.getElementById('editor-modal').classList.add('open');
     }
 
     function closeModal() {
-      document.getElementById('editor-modal').classList.add('hidden');
+      document.getElementById('editor-modal').classList.remove('open');
     }
 
     function saveModal(e) {
       e.preventDefault();
       const level = document.getElementById('edit-level').value;
-      const pId = document.getElementById('edit-primary-id').value;
-      const sId = document.getElementById('edit-secondary-id').value;
-      const tId = document.getElementById('edit-tertiary-id').value;
-      const p = state.primaryAreas.find(x => x.id === pId);
+      const p = state.primaryAreas.find(x => x.id === document.getElementById('edit-p').value);
+      const s = p?.secondaryAreas.find(x => x.id === document.getElementById('edit-s').value);
+      const t = s?.tertiaryAreas.find(x => x.id === document.getElementById('edit-t').value);
+      const obj = level === 'primary' ? p : level === 'secondary' ? s : t;
+      if (!obj) return;
 
-      if (level === 'primary' && p) {
-        p.name = document.getElementById('field-name').value.trim();
-        p.status = document.getElementById('field-status').value;
-      } else if (level === 'secondary' && p) {
-        const s = p.secondaryAreas.find(x => x.id === sId);
-        if (s) {
-          s.name = document.getElementById('field-name').value.trim();
-          s.status = document.getElementById('field-status').value;
-          s.purpose = document.getElementById('field-purpose').value.trim();
-          s.doc = document.getElementById('field-doc').value.trim();
-          s.phase = document.getElementById('field-phase').value.trim();
-          s.deps = document.getElementById('field-deps').value.trim();
-          s.depTargets = document.getElementById('field-dep-targets').value.split(',').map(x => x.trim()).filter(Boolean);
-          s.gaps = document.getElementById('field-gaps').value.trim();
-        }
-      } else if (level === 'tertiary' && p) {
-        const s = p.secondaryAreas.find(x => x.id === sId);
-        const t = s?.tertiaryAreas.find(x => x.id === tId);
-        if (t) {
-          t.name = document.getElementById('field-name').value.trim();
-          t.status = document.getElementById('field-status').value;
-          t.notes = document.getElementById('field-notes').value.trim();
-        }
+      obj.name = document.getElementById('f-name').value.trim();
+      obj.status = document.getElementById('f-status').value;
+      obj.scope = document.getElementById('f-scope').value.trim();
+      obj.notes = document.getElementById('f-notes').value.trim();
+      if (level === 'secondary') {
+        obj.output = document.getElementById('f-output').value.trim();
+        obj.phase = document.getElementById('f-phase').value.trim();
+        obj.deps = document.getElementById('f-deps').value.trim();
       }
-
       saveData();
       populatePrimaryFilter();
       closeModal();
       render();
     }
 
-    function deleteCurrentNode() {
+    function deleteNode() {
       const level = document.getElementById('edit-level').value;
-      const pId = document.getElementById('edit-primary-id').value;
-      const sId = document.getElementById('edit-secondary-id').value;
-      const tId = document.getElementById('edit-tertiary-id').value;
-      const p = state.primaryAreas.find(x => x.id === pId);
-      if (!p) return;
-
-      if (level === 'secondary') {
+      const p = state.primaryAreas.find(x => x.id === document.getElementById('edit-p').value);
+      const sId = document.getElementById('edit-s').value;
+      const tId = document.getElementById('edit-t').value;
+      if (level === 'secondary' && p) {
         p.secondaryAreas = p.secondaryAreas.filter(x => x.id !== sId);
-      } else if (level === 'tertiary') {
+      } else if (level === 'tertiary' && p) {
         const s = p.secondaryAreas.find(x => x.id === sId);
         if (s) s.tertiaryAreas = s.tertiaryAreas.filter(x => x.id !== tId);
       }
@@ -1046,43 +996,23 @@
     function addSecondary(pId) {
       const p = state.primaryAreas.find(x => x.id === pId);
       if (!p) return;
-      const newId = 'sec-' + Date.now();
-      p.secondaryAreas.push({
-        id: newId,
-        name: 'New Secondary Area',
-        status: 'needs_detail',
-        purpose: 'Define what this area must accomplish.',
-        doc: 'TBD',
-        phase: 'TBD',
-        deps: 'TBD',
-        depTargets: [],
-        gaps: 'TBD',
-        tertiaryAreas: []
-      });
+      const id = 'sec-' + Date.now();
+      p.secondaryAreas.push({ id, name: 'New Secondary Area', scope: 'One-sentence scope.', output: 'TBD', phase: 'Jan–Feb', deps: '', status: 'needs_clarification', notes: '', tertiaryAreas: [] });
       saveData();
       render();
-      openSecondaryModal(pId, newId);
+      openModal('secondary', pId, id);
     }
 
     function addTertiary(pId, sId) {
       const p = state.primaryAreas.find(x => x.id === pId);
       const s = p?.secondaryAreas.find(x => x.id === sId);
       if (!s) return;
-      const newId = 'ter-' + Date.now();
-      s.tertiaryAreas.push({
-        id: newId,
-        name: 'New Tertiary Component',
-        status: 'needs_detail',
-        notes: ''
-      });
+      const id = 'ter-' + Date.now();
+      s.tertiaryAreas.push({ id, name: 'New Tertiary Component', scope: '', status: 'needs_clarification', notes: '' });
       saveData();
       render();
-      openTertiaryModal(pId, sId, newId);
+      openModal('tertiary', pId, sId, id);
     }
-
-    window.addEventListener('resize', () => {
-      if (currentView === 'flowchart' && showDeps) render();
-    });
 
     populatePrimaryFilter();
     render();
