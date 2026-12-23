@@ -453,7 +453,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_v6';
+    const STORAGE_KEY = 'yd_curation_v7';
     const DEFAULT_DATA = {
       primaryAreas: [
         {
@@ -730,49 +730,59 @@
         {
           id: 'companion-app',
           name: 'Companion App',
-          scope: 'Supports pre-event framing, live discovery, and post-event retrieval without overloading users.',
+          scope: 'Personalised journey, live crowd awareness, and social connection.',
           status: 'needs_clarification',
           secondaryAreas: [
             {
               id: 'ca-1',
-              name: 'Pre-Event Framing & Live Discovery',
-              scope: 'Orients attendees to the 3 modes and surfaces live schedule & overflow.',
+              name: 'Personalised Event Journey',
+              scope: 'Helps attendees discover activities matched to their mood, time, and location.',
               output: '10. Companion App Core Spec (MVP)',
               phase: 'Feb–Mar (Scope Lock)',
               deps: '',
               status: 'needs_clarification',
-              notes: 'Prioritise essential features so the app does not become counterproductive.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ca-1a', name: 'Mood & Pillar Onboarding', status: 'needs_clarification', scope: 'Recommends starting zones.', notes: '' },
-                { id: 'ca-1b', name: 'Queue-Free Overflow & Sat Drops', status: 'gap', scope: 'Waitlist pings for full studio sessions.', notes: '' }
+                { id: 'ca-1a', name: 'Surprise Me', status: 'needs_clarification', scope: 'Randomised activity suggestion.', notes: '' },
+                { id: 'ca-1b', name: 'Activity Matching', status: 'needs_clarification', scope: 'Match by mood, energy, and interest.', notes: '' },
+                { id: 'ca-1c', name: 'Quick Participation Mode', status: 'needs_clarification', scope: 'Low-commitment drop-in options.', notes: '' },
+                { id: 'ca-1d', name: 'What\'s Happening Around Me?', status: 'defined', scope: 'Location-based live feed.', notes: '' }
               ]
             },
             {
               id: 'ca-2',
-              name: 'Interactive Quests & Async Exchanges',
-              scope: 'Hosts sound quests, Foley drops, and digital extensions of physical stations.',
-              output: '11. Digital Prompt & Quest Bank',
-              phase: 'Mar (Content)',
-              deps: '',
+              name: 'Live Status & Crowd Awareness',
+              scope: 'Shows real-time availability, wait times, quiet spaces, and partner ops.',
+              output: '10. Companion App Core Spec (MVP)',
+              phase: 'Mar (Dev)',
+              deps: 'Compliance (Research, Data, & Consent) by Mar',
               status: 'needs_clarification',
-              notes: 'Keep interactions lightweight.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ca-2a', name: 'Commute Soundtrack & Foley Drops', status: 'defined', scope: 'Audio submissions and jam voting.', notes: '' },
-                { id: 'ca-2b', name: 'Async Advice & Note Exchange', status: 'needs_clarification', scope: 'Digital companion to physical advice wall.', notes: '' }
+                { id: 'ca-2a', name: 'Live Activity Availability', status: 'needs_clarification', scope: 'Open/full status.', notes: '' },
+                { id: 'ca-2b', name: 'Alternative Activity Suggestions', status: 'needs_clarification', scope: 'Redirect when a room is full.', notes: '' },
+                { id: 'ca-2c', name: 'Estimated Waiting Time', status: 'gap', scope: 'Queue time estimates.', notes: '' },
+                { id: 'ca-2d', name: 'Live Event Announcements', status: 'defined', scope: 'Push/banner updates.', notes: '' },
+                { id: 'ca-2e', name: 'Quiet Space Finder', status: 'defined', scope: 'Locate low-stimulus zones.', notes: '' },
+                { id: 'ca-2f', name: 'Partner Operations Dashboard', status: 'gap', scope: 'Partner-facing capacity/check-in view.', notes: '' }
               ]
             },
             {
               id: 'ca-3',
-              name: 'Post-Event Retrieval & PDPA Consent',
-              scope: 'Lets attendees retrieve voice notes and future-self letters safely.',
-              output: '12. App Data & Consent Flow',
-              phase: 'Mar–Apr (Compliance)',
-              deps: 'Compliance (Research, Data, & Consent) by Mar',
-              status: 'gap',
-              notes: 'Must align with PDPA rules.',
+              name: 'Socialise & Connect',
+              scope: 'Enables low-pressure peer connection, group challenges, and friend planning.',
+              output: '11. App Social & Prompt Bank',
+              phase: 'Mar (Content)',
+              deps: '',
+              status: 'needs_clarification',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ca-3a', name: 'Personalised Keepsake Recap', status: 'gap', scope: 'Downloadable summary of stations visited.', notes: '' },
-                { id: 'ca-3b', name: 'Consent & Retention Controls', status: 'gap', scope: 'Sign-off from Compliance team.', notes: '' }
+                { id: 'ca-3a', name: 'Find Your People', status: 'needs_clarification', scope: 'Interest-based peer matching.', notes: '' },
+                { id: 'ca-3b', name: 'Join a Group', status: 'needs_clarification', scope: 'Open group sessions.', notes: '' },
+                { id: 'ca-3c', name: 'Conversation Starter Cards', status: 'defined', scope: 'Digital prompts.', notes: '' },
+                { id: 'ca-3d', name: 'Collaborative Challenges', status: 'needs_clarification', scope: 'Cross-station quests.', notes: '' },
+                { id: 'ca-3e', name: 'Friend Group Activity Planner', status: 'needs_clarification', scope: 'Shared itinerary.', notes: '' },
+                { id: 'ca-3f', name: 'Community Discovery Cards', status: 'defined', scope: 'Explore local collectives.', notes: '' }
               ]
             }
           ]
@@ -780,35 +790,97 @@
         {
           id: 'wayfinding-navigation',
           name: 'Wayfinding & Navigation',
-          scope: 'Guides arrivals, vertical movement, *SCAPE–Grange House links, and calm closing exits.',
+          scope: 'Signage, mood directories, human navigation, micro-pointers, and arrival orientation.',
           status: 'needs_clarification',
           secondaryAreas: [
             {
               id: 'wn-1',
-              name: 'Arrival Orientation & Physical Signage',
-              scope: 'Eliminates entrance bottlenecks with You Are Here totems and zone colour-coding.',
-              output: '13. Signage & Wayfinding Map',
+              name: 'Distance & Return-to-Hub Trails',
+              scope: 'Shows walking times and clear return paths to central hubs.',
+              output: '12. Signage & Wayfinding Map',
               phase: 'Mar (Spatial Design)',
-              deps: 'Story (Visual Identity), Logistics (Venue)',
+              deps: 'Logistics (Venue Management)',
               status: 'defined',
-              notes: 'Include QR code for Companion App.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'wn-1a', name: 'Entrance "You Are Here" Totems', status: 'defined', scope: 'Overview map + App QR.', notes: '' },
-                { id: 'wn-1b', name: 'Corridor & Stairwell Decals', status: 'needs_clarification', scope: 'Encourage stair use to relieve lifts.', notes: '' }
+                { id: 'wn-1a', name: 'Distance & Walking-Time Indicators', status: 'defined', scope: 'Min-walk markers.', notes: '' },
+                { id: 'wn-1b', name: 'Return-to-Hub Trails', status: 'defined', scope: 'Easy orientation back to ground hub.', notes: '' }
               ]
             },
             {
               id: 'wn-2',
-              name: 'Cross-Venue Flow & Closing Dispersal',
-              scope: 'Bridges *SCAPE to Grange House (Sun–Mon) and guides calm evening exits.',
-              output: '14. Crowd Flow & Dispersal Plan',
-              phase: 'Mar–Apr (Ops)',
-              deps: 'People (Guest Flow), Compliance (Crowd Safety)',
-              status: 'needs_clarification',
-              notes: 'Coordinate last-mile MRT/bus pointers.',
+              name: 'Overhead, Wall & Vertical Signage',
+              scope: 'Anchors zones, floors, gateways, and reassurance across *SCAPE levels.',
+              output: '12. Signage & Wayfinding Map',
+              phase: 'Mar (Spatial Design)',
+              deps: 'Story (Brand & Visual Identity)',
+              status: 'defined',
+              notes: '',
               tertiaryAreas: [
-                { id: 'wn-2a', name: '*SCAPE ↔ Grange House Connector', status: 'gap', scope: 'Weather-proof Sun–Mon directional signage.', notes: '' },
-                { id: 'wn-2b', name: 'Closing & Last-Mile Transit Cues', status: 'needs_clarification', scope: 'Pointers to Somerset MRT.', notes: '' }
+                { id: 'wn-2a', name: 'Large Zone Identity Signs', status: 'defined', scope: 'High-visibility zone markers.', notes: '' },
+                { id: 'wn-2b', name: 'Floor Identity System', status: 'defined', scope: 'Colour/number per floor.', notes: '' },
+                { id: 'wn-2c', name: 'Destination Confirmation Signs', status: 'defined', scope: 'You-have-arrived markers.', notes: '' },
+                { id: 'wn-2d', name: 'What\'s Upstairs / Downstairs? Boards', status: 'needs_clarification', scope: 'Vertical discovery.', notes: '' },
+                { id: 'wn-2e', name: 'Event Gateway Signs & Reassurance Signage', status: 'defined', scope: 'Entry portals & confidence cues.', notes: '' }
+              ]
+            },
+            {
+              id: 'wn-3',
+              name: 'Vibe, Need & Mood-Based Directories',
+              scope: 'Helps visitors choose spaces by feeling, energy, social comfort, and accessibility.',
+              output: '12. Signage & Wayfinding Map',
+              phase: 'Mar (Spatial Design)',
+              deps: '',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'wn-3a', name: 'What Are You Feeling? & Time-Based Directories', status: 'needs_clarification', scope: 'Mood & duration filters.', notes: '' },
+                { id: 'wn-3b', name: 'Energy-Level & Social Comfort Indicators', status: 'defined', scope: 'Solo vs. group friendly.', notes: '' },
+                { id: 'wn-3c', name: 'Hidden Gem Recommendations & Accessibility-First Directories', status: 'needs_clarification', scope: 'Step-free & quiet routes.', notes: '' }
+              ]
+            },
+            {
+              id: 'wn-4',
+              name: 'Human & Real-Time Crowd Navigation',
+              scope: 'Uses ambassadors, mobile info points, and closing dispersal guides.',
+              output: '13. Crowd Navigation & Dispersal Plan',
+              phase: 'Mar–Apr (Ops)',
+              deps: 'People (Guest Flow, Volunteers), Compliance (Crowd Safety)',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'wn-4a', name: 'Zone Navigation Ambassadors & Discovery Guides', status: 'needs_clarification', scope: 'Human wayfinders.', notes: '' },
+                { id: 'wn-4b', name: 'Live Crowd Redistribution & Mobile Info Points', status: 'needs_clarification', scope: 'Dynamic flow balancing.', notes: '' },
+                { id: 'wn-4c', name: 'Lost & Found Network & Event Closing Navigation', status: 'needs_clarification', scope: 'Safe evening exit to MRT.', notes: '' }
+              ]
+            },
+            {
+              id: 'wn-5',
+              name: 'Micro-Signage & Detail-Level Pointers',
+              scope: 'Places doorway cards, queue info, lift/stair guides, and partner pointers.',
+              output: '12. Signage & Wayfinding Map',
+              phase: 'Mar (Production)',
+              deps: '',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'wn-5a', name: 'What\'s Around the Corner? & Doorway Activity Cards', status: 'defined', scope: 'Micro-prompts at thresholds.', notes: '' },
+                { id: 'wn-5b', name: 'Queue Info, Lift Lobby Guides & Staircase Discovery', status: 'needs_clarification', scope: 'Encourage stair use.', notes: '' },
+                { id: 'wn-5c', name: 'Partner Discovery Pointers', status: 'needs_clarification', scope: 'Highlight partner booths.', notes: '' }
+              ]
+            },
+            {
+              id: 'wn-6',
+              name: 'Arrival & First-Time Visitor Orientation',
+              scope: 'Welcomes first-timers with gateways, Start Here stations, and welcome ambassadors.',
+              output: '12. Signage & Wayfinding Map',
+              phase: 'Mar (Spatial Design)',
+              deps: 'People (Guest Services)',
+              status: 'defined',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'wn-6a', name: 'Welcome Gateway & Start Here Stations', status: 'defined', scope: 'Event overview + App QR.', notes: '' },
+                { id: 'wn-6b', name: 'First-Time Visitor Routes & Welcome Ambassadors', status: 'defined', scope: 'Guided starter paths.', notes: '' }
               ]
             }
           ]
@@ -816,35 +888,52 @@
         {
           id: 'immersion-placemaking',
           name: 'Immersion & Placemaking',
-          scope: 'Shapes sensory mood, acoustic airlocks, and local Singaporean neighbourhood anchoring.',
+          scope: 'Dwell zones, day-to-night lighting, and zone-specific soundscapes.',
           status: 'needs_clarification',
           secondaryAreas: [
             {
               id: 'ip-1',
-              name: 'Acoustic Banding & Sensory Airlocks',
-              scope: 'Uses soundscapes, scent, and lighting buffers to separate high-energy and quiet zones.',
-              output: '15. Sensory & Soundscape Brief',
+              name: 'Seating, Lounges & Dwell Zones',
+              scope: 'Creates varied seating for solo rest, conversation, recharging, and shared tables.',
+              output: '14. Spatial & Dwell Zone Plan',
               phase: 'Feb–Mar (Design)',
-              deps: 'Logistics (Equipment & Tech) by mid-Mar',
-              status: 'needs_clarification',
-              notes: 'Includes calmer evening closing soundscape.',
+              deps: 'Logistics (Event Staging)',
+              status: 'defined',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ip-1a', name: 'Zone Transition Airlocks', status: 'needs_clarification', scope: 'Lighting/curtain buffers between zones.', notes: '' },
-                { id: 'ip-1b', name: 'Scent & Texture Grounds', status: 'defined', scope: 'Botanical scents, stones, raw timber.', notes: '' }
+                { id: 'ip-1a', name: 'Interest-Based Community Lounges & Community Living Room', status: 'defined', scope: 'Shared hangout hubs.', notes: '' },
+                { id: 'ip-1b', name: 'Conversation-Friendly, Solo-Friendly & Flexible Social Pods', status: 'defined', scope: 'Varied group sizes.', notes: '' },
+                { id: 'ip-1c', name: 'Recharge Stations & Shared Activity Tables', status: 'needs_clarification', scope: 'Power + communal tables.', notes: '' }
               ]
             },
             {
               id: 'ip-2',
-              name: 'Local Anchoring & Wet-Weather Styling',
-              scope: 'Grounds *SCAPE in MRT/HDB memory and keeps covered rain routes intentional.',
-              output: '16. Spatial Fabrication & Rain-Route Plan',
-              phase: 'Mar (Fabrication)',
-              deps: 'Logistics (Event Staging), Story (Brand & Visual Identity) by Mar',
-              status: 'defined',
-              notes: 'Confirm wall dimensions for MRT & HDB Block Atlas.',
+              name: 'Lighting, Colour & Day-to-Night Atmosphere',
+              scope: 'Uses zone lighting, evening transitions, interactive light art, and quiet lighting.',
+              output: '15. Lighting & Atmosphere Brief',
+              phase: 'Mar (Production)',
+              deps: 'Logistics (Equipment & Tech), Story (Brand & Visual Identity)',
+              status: 'needs_clarification',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ip-2a', name: 'MRT & HDB Block Atlas', status: 'defined', scope: 'Interactive physical map with pins & stories.', notes: '' },
-                { id: 'ip-2b', name: 'Covered Wet-Weather Route Styling', status: 'needs_clarification', scope: 'Cohesive lighting/ambience during rain.', notes: '' }
+                { id: 'ip-2a', name: 'Zone-Specific Lighting & Gradual Evening Transformation', status: 'needs_clarification', scope: 'Day-to-night mood shift.', notes: '' },
+                { id: 'ip-2b', name: 'Interactive Light Installations & Community-Designed Light Art', status: 'needs_clarification', scope: 'Participatory light pieces.', notes: '' },
+                { id: 'ip-2c', name: 'Themed Corridor, Photo-Friendly & Quiet Lighting', status: 'defined', scope: 'Distinct corridor & calm zones.', notes: '' }
+              ]
+            },
+            {
+              id: 'ip-3',
+              name: 'Soundscape & Ambient Mood',
+              scope: 'Shapes acoustic transitions, youth playlists, interactive sound, and quiet-by-design areas.',
+              output: '16. Soundscape & Acoustic Brief',
+              phase: 'Mar (Production)',
+              deps: 'Logistics (Equipment & Tech)',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'ip-3a', name: 'Sound Transition Corridors & Soundscape Time Transitions', status: 'needs_clarification', scope: 'Audio airlocks & calmer closing.', notes: '' },
+                { id: 'ip-3b', name: 'Community-Curated Playlists & Local Youth Music Showcase', status: 'defined', scope: 'Youth-sourced audio.', notes: '' },
+                { id: 'ip-3c', name: 'Interactive Sound Installations & Quiet-by-Design Areas', status: 'needs_clarification', scope: 'Acoustic balance.', notes: '' }
               ]
             }
           ]
