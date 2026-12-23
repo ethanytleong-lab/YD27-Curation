@@ -453,7 +453,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_v7';
+    const STORAGE_KEY = 'yd_curation_v8';
     const DEFAULT_DATA = {
       primaryAreas: [
         {
@@ -511,11 +511,11 @@
               output: '4. *SCAPE Space Inventory Matrix',
               phase: 'Jan–Feb (Site Walk)',
               deps: 'Logistics (Venue Management)',
-              status: 'needs_clarification',
-              notes: 'Grange House added Sun–Mon only.',
+              status: 'defined',
+              notes: 'Answered in doc: 5 zone types mapped (Entrances, Walkways, Indoor Studios, Outdoor Decks, Tenant Spaces). Grange House added Sun–Mon only.',
               tertiaryAreas: [
                 { id: 'pc-4a', name: 'Entrances, Walkways & Indoor Studios', status: 'defined', scope: 'Orientation, micro-stops, quiet vs. active rooms.', notes: '' },
-                { id: 'pc-4b', name: 'Outdoor Decks & Tenant Frontages', status: 'gap', scope: 'Golden/blue hour slots + indoor rain backup.', notes: '' }
+                { id: 'pc-4b', name: 'Outdoor Decks & Tenant Frontages', status: 'gap', scope: 'Golden/blue hour slots + indoor rain backup.', notes: 'Gap: Need Logistics to confirm indoor backup room capacity and rain-cover tarp budget.' }
               ]
             }
           ]
@@ -534,10 +534,10 @@
               phase: 'Jan–Feb (80% Lock)',
               deps: 'Story (Opening & Finale, Marketing) by mid-Feb',
               status: 'gap',
-              notes: '',
+              notes: 'Gap: Flagship Saturday-exclusive headliner is not yet confirmed.',
               tertiaryAreas: [
-                { id: 'ps-1a', name: 'Saturday-Exclusive Headline & Night Headliner', status: 'gap', scope: 'Major Day 1 attraction + Opening Community Parade.', notes: '' },
-                { id: 'ps-1b', name: 'First-to-Experience, Discovery Marathon & Collab Drops', status: 'needs_clarification', scope: 'Day-1-only installations and drops.', notes: '' }
+                { id: 'ps-1a', name: 'Saturday-Exclusive Headline & Night Headliner', status: 'gap', scope: 'Major Day 1 attraction + Opening Community Parade.', notes: 'Gap: Decide which community showcase or headliner anchors Day 1.' },
+                { id: 'ps-1b', name: 'First-to-Experience, Discovery Marathon & Collab Drops', status: 'needs_clarification', scope: 'Day-1-only installations and drops.', notes: 'Needs clarification: Which partners are ready for Day-1-only drops?' }
               ]
             },
             {
@@ -593,7 +593,7 @@
               notes: '',
               tertiaryAreas: [
                 { id: 'ps-3ba', name: 'Gradual Arrival, Post-Lunch Creative Window & Evening Transition', status: 'needs_clarification', scope: 'Late-afternoon energy build & quiet alternatives during peak.', notes: '' },
-                { id: 'ps-3bb', name: 'Weather-Responsive Programming', status: 'gap', scope: 'Indoor pivots for heat/rain.', notes: '' }
+                { id: 'ps-3bb', name: 'Weather-Responsive Programming', status: 'gap', scope: 'Indoor pivots for heat/rain.', notes: 'Gap: Need exact indoor room swap list from Logistics.' }
               ]
             },
             {
@@ -606,7 +606,7 @@
               status: 'gap',
               notes: '',
               tertiaryAreas: [
-                { id: 'ps-4a', name: 'Monday-Exclusive Headline & Collab Showcase', status: 'gap', scope: 'Final-day discovery challenges & showcase.', notes: '' },
+                { id: 'ps-4a', name: 'Monday-Exclusive Headline & Collab Showcase', status: 'gap', scope: 'Final-day discovery challenges & showcase.', notes: 'Gap: Decide Monday-exclusive finale act and closing time.' },
                 { id: 'ps-4b', name: 'Collective Closing Ritual', status: 'needs_clarification', scope: 'Shared emotional landing for all 3 days.', notes: '' }
               ]
             }
@@ -643,7 +643,7 @@
               notes: '',
               tertiaryAreas: [
                 { id: 'pe-2a', name: 'Single Source of Truth & Final Confirmation Protocol', status: 'defined', scope: 'Lock tech riders, BOMs, and schedules.', notes: '' },
-                { id: 'pe-2b', name: 'Partner Withdrawal Contingencies', status: 'gap', scope: 'Backup activations if a partner drops out.', notes: '' }
+                { id: 'pe-2b', name: 'Partner Withdrawal Contingencies', status: 'gap', scope: 'Backup activations if a partner drops out.', notes: 'Gap: Need 2–3 self-sustaining backup stations if a partner cancels.' }
               ]
             },
             {
@@ -708,7 +708,7 @@
               notes: 'Unresolved: compensation/reimbursement policy for community partners.',
               tertiaryAreas: [
                 { id: 'pr-2a', name: 'Consolidated List of Everything Needed from Partners', status: 'needs_clarification', scope: 'Space, AV/tech riders, BOMs, and marketing/promo assets (ready for Apr/May).', notes: '' },
-                { id: 'pr-2b', name: 'Policy on Partner Compensation / Reimbursement', status: 'gap', scope: 'Last year: no payment; needs revisiting before Feb lock.', notes: '' }
+                { id: 'pr-2b', name: 'Policy on Partner Compensation / Reimbursement', status: 'gap', scope: 'Last year: no payment; needs revisiting before Feb lock.', notes: 'Gap: Unresolved policy — confirm with Finance/Leadership whether materials or transport are reimbursed.' }
               ]
             },
             {
@@ -746,7 +746,7 @@
                 { id: 'ca-1a', name: 'Surprise Me', status: 'needs_clarification', scope: 'Randomised activity suggestion.', notes: '' },
                 { id: 'ca-1b', name: 'Activity Matching', status: 'needs_clarification', scope: 'Match by mood, energy, and interest.', notes: '' },
                 { id: 'ca-1c', name: 'Quick Participation Mode', status: 'needs_clarification', scope: 'Low-commitment drop-in options.', notes: '' },
-                { id: 'ca-1d', name: 'What\'s Happening Around Me?', status: 'defined', scope: 'Location-based live feed.', notes: '' }
+                { id: 'ca-1d', name: 'What\'s Happening Around Me?', status: 'defined', scope: 'Location-based live feed.', notes: 'Defined in doc: Shows nearby live stations.' }
               ]
             },
             {
@@ -761,10 +761,10 @@
               tertiaryAreas: [
                 { id: 'ca-2a', name: 'Live Activity Availability', status: 'needs_clarification', scope: 'Open/full status.', notes: '' },
                 { id: 'ca-2b', name: 'Alternative Activity Suggestions', status: 'needs_clarification', scope: 'Redirect when a room is full.', notes: '' },
-                { id: 'ca-2c', name: 'Estimated Waiting Time', status: 'gap', scope: 'Queue time estimates.', notes: '' },
+                { id: 'ca-2c', name: 'Estimated Waiting Time', status: 'gap', scope: 'Queue time estimates.', notes: 'Gap: Requires manual volunteer input or automated check-in; decide feasibility.' },
                 { id: 'ca-2d', name: 'Live Event Announcements', status: 'defined', scope: 'Push/banner updates.', notes: '' },
                 { id: 'ca-2e', name: 'Quiet Space Finder', status: 'defined', scope: 'Locate low-stimulus zones.', notes: '' },
-                { id: 'ca-2f', name: 'Partner Operations Dashboard', status: 'gap', scope: 'Partner-facing capacity/check-in view.', notes: '' }
+                { id: 'ca-2f', name: 'Partner Operations Dashboard', status: 'gap', scope: 'Partner-facing capacity/check-in view.', notes: 'Gap: Decide if partners will use app dashboard or simple Telegram/WhatsApp updates.' }
               ]
             },
             {
@@ -969,7 +969,7 @@
               notes: 'Set hard cut-off date to release stalled slots.',
               tertiaryAreas: [
                 { id: 'pfl-2a', name: 'In-Progress Negotiations', status: 'needs_clarification', scope: 'Repeat Offence, NUS Skating, WSSA Singapore.', notes: '' },
-                { id: 'pfl-2b', name: 'Stalled for Youth Day', status: 'gap', scope: 'BlockParty SG, 3ofus — re-engage or replace.', notes: '' }
+                { id: 'pfl-2b', name: 'Stalled for Youth Day', status: 'gap', scope: 'BlockParty SG, 3ofus — re-engage or replace.', notes: 'Gap: Set hard cut-off date in Feb to release stalled slots.' }
               ]
             }
           ]
