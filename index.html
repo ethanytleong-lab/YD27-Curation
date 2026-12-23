@@ -126,88 +126,102 @@
     .badge-needs_clarification { background: var(--clarify-bg); color: var(--clarify-fg); border-color: var(--clarify-bd); }
     .badge-gap { background: var(--gap-bg); color: var(--gap-fg); border-color: var(--gap-bd); }
 
-    /* Tree View */
-    .tree-root {
+    /* Top-Down Flowchart View */
+    .flowchart-wrap {
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+    .flowchart-root {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      min-width: 1100px;
     }
-    .root-banner {
+    .root-node {
       background: var(--text);
       color: #ffffff;
-      padding: 12px 18px;
+      padding: 14px 28px;
       border-radius: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    .primary-row {
+    .stem-down {
+      width: 2px;
+      height: 24px;
+      background: var(--text);
+    }
+    .primary-branch-row {
       display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 16px;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .primary-row { grid-template-columns: 1fr; }
-    }
-    .primary-box {
-      border-right: 2px solid var(--text);
-      padding-right: 16px;
-    }
-    @media (max-width: 900px) {
-      .primary-box { border-right: none; border-bottom: 2px solid var(--text); padding-right: 0; padding-bottom: 12px; }
-    }
-    .primary-box h2 { margin: 4px 0 6px; font-size: 16px; cursor: pointer; }
-    .primary-box h2:hover { color: var(--primary); text-decoration: underline; }
-    .level-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .secondary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(8, minmax(220px, 1fr));
       gap: 14px;
+      width: 100%;
+      border-top: 2px solid var(--text);
+      padding-top: 0;
     }
-    .secondary-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--text);
-      border-radius: 8px;
-      padding: 12px;
+    .primary-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: center;
+    }
+    .primary-col .stem-down { height: 18px; }
+    .primary-node {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .primary-node:hover { border-color: var(--primary); }
+    .primary-node h2 { margin: 4px 0 6px; font-size: 14px; font-weight: 700; }
+    .level-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .secondary-branch {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 12px;
+      margin-top: 12px;
+      border-left: 2px solid var(--text);
+    }
+    .secondary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       cursor: pointer;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .secondary-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.1); }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
-    .meta-line { font-size: 12px; color: var(--text); }
+    .secondary-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.12); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .card-head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .meta-line { font-size: 11.5px; color: var(--text); }
     .meta-label { font-weight: 700; color: var(--muted); }
     .tertiary-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       margin-top: 4px;
-      padding-left: 10px;
+      padding-left: 8px;
       border-left: 2px solid var(--border-strong);
     }
     .tertiary-item {
-      background: var(--surface);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 12px;
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-size: 11.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .tertiary-item:hover { border-color: var(--primary); }
     .dep-pill {
@@ -215,7 +229,7 @@
       color: var(--dep-color);
       border: 1px dashed var(--dep-color);
       background: #f5f3ff;
-      padding: 3px 7px;
+      padding: 3px 6px;
       border-radius: 5px;
       margin-top: 2px;
     }
@@ -826,46 +840,49 @@
       const primaries = getFiltered();
       if (currentView === 'tree') {
         main.innerHTML = `
-          <div class="tree-root">
-            <div class="root-banner">
-              <span>YOUTH DAY CURATION (8 Primary Areas)</span>
-              <span style="font-size:12px; font-weight:400; opacity:0.85;">Click any box to edit Scope, Output, Status, or Notes</span>
-            </div>
-            ${primaries.map(p => `
-              <section class="primary-row">
-                <div class="primary-box">
-                  <div class="level-tag">Primary Area</div>
-                  <h2 onclick="openModal('primary','${p.id}')">${p.name}</h2>
-                  <div style="margin-bottom:8px;">${badge(p.status)}</div>
-                  <div class="meta-line"><span class="meta-label">Scope:</span> ${p.scope}</div>
-                  <button onclick="addSecondary('${p.id}')" style="margin-top:10px; font-size:11px; padding:4px 8px;">+ Add Secondary</button>
-                </div>
-                <div class="secondary-grid">
-                  ${p.secondaryAreas.map(s => `
-                    <div class="secondary-card" onclick="openModal('secondary','${p.id}','${s.id}')">
-                      <div class="card-head">
-                        <h3>${s.name}</h3>
-                        ${badge(s.status)}
-                      </div>
-                      <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
-                      <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
-                      ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
-                      ${showTertiary ? `
-                        <div class="tertiary-list">
-                          ${s.tertiaryAreas.map(t => `
-                            <div class="tertiary-item" onclick="event.stopPropagation(); openModal('tertiary','${p.id}','${s.id}','${t.id}')">
-                              <span>${t.name}</span>
-                              ${badge(t.status)}
-                            </div>
-                          `).join('')}
-                          <button onclick="event.stopPropagation(); addTertiary('${p.id}','${s.id}')" style="align-self:flex-start; font-size:11px; padding:3px 7px;">+ Add Tertiary</button>
-                        </div>
-                      ` : `<div class="meta-line"><span class="meta-label">Includes:</span> ${s.tertiaryAreas.length} components (collapsed)</div>`}
+          <div class="flowchart-wrap">
+            <div class="flowchart-root">
+              <div class="root-node">YD27 Curation</div>
+              <div class="stem-down"></div>
+              <div class="primary-branch-row" style="grid-template-columns: repeat(${Math.max(primaries.length, 1)}, minmax(230px, 1fr));">
+                ${primaries.map(p => `
+                  <div class="primary-col">
+                    <div class="stem-down"></div>
+                    <div class="primary-node" onclick="openModal('primary','${p.id}')">
+                      <div class="level-tag">Primary</div>
+                      <h2>${p.name}</h2>
+                      <div style="margin-bottom:6px;">${badge(p.status)}</div>
+                      <div class="meta-line" style="text-align:left;"><span class="meta-label">Scope:</span> ${p.scope}</div>
+                      <button onclick="event.stopPropagation(); addSecondary('${p.id}')" style="margin-top:8px; font-size:11px; padding:3px 8px;">+ Add Secondary</button>
                     </div>
-                  `).join('')}
-                </div>
-              </section>
-            `).join('')}
+                    <div class="secondary-branch">
+                      ${p.secondaryAreas.map(s => `
+                        <div class="secondary-card" onclick="openModal('secondary','${p.id}','${s.id}')">
+                          <div class="card-head">
+                            <h3>${s.name}</h3>
+                            ${badge(s.status)}
+                          </div>
+                          <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
+                          <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
+                          ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
+                          ${showTertiary ? `
+                            <div class="tertiary-list">
+                              ${s.tertiaryAreas.map(t => `
+                                <div class="tertiary-item" onclick="event.stopPropagation(); openModal('tertiary','${p.id}','${s.id}','${t.id}')">
+                                  <span>${t.name}</span>
+                                  ${badge(t.status)}
+                                </div>
+                              `).join('')}
+                              <button onclick="event.stopPropagation(); addTertiary('${p.id}','${s.id}')" style="align-self:flex-start; font-size:11px; padding:2px 6px;">+ Add Tertiary</button>
+                            </div>
+                          ` : `<div class="meta-line"><span class="meta-label">Includes:</span> ${s.tertiaryAreas.length} components</div>`}
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
           </div>
         `;
       } else {
