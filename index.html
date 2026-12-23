@@ -1148,13 +1148,14 @@
                           <div class="card-head">
                             <h3>${s.name}</h3>
                           </div>
-                          <div class="meta-line">${s.scope}</div>
-                          ${s.deps ? `<div class="dep-pill">Needs input: ${s.deps}</div>` : ''}
+                          ${s.deps ? `<div class="dep-pill" style="font-size:10px; padding:2px 5px;">⚡ Needs external input</div>` : ''}
                           <details class="aor-dropdown" onclick="event.stopPropagation()">
-                            <summary>Details (Output, Phase, Note)</summary>
-                            <div style="display:flex; flex-direction:column; gap:3px; margin-top:4px;">
+                            <summary>Details (Scope, Output, Phase)</summary>
+                            <div style="display:flex; flex-direction:column; gap:4px; margin-top:5px;">
+                              <div class="meta-line"><span class="meta-label">Scope:</span> ${s.scope}</div>
                               <div class="meta-line"><span class="meta-label">Output:</span> ${s.output || 'TBD'}</div>
                               <div class="meta-line"><span class="meta-label">Phase:</span> ${s.phase || 'TBD'}</div>
+                              ${s.deps ? `<div class="meta-line" style="color:var(--dep-color);"><span class="meta-label">Input from:</span> ${s.deps}</div>` : ''}
                               ${s.notes ? `<div class="meta-line" style="color:var(--muted); font-style:italic;"><span class="meta-label">Note:</span> ${s.notes}</div>` : ''}
                             </div>
                           </details>
