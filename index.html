@@ -155,8 +155,8 @@
     }
     .primary-branch-row {
       display: grid;
-      grid-template-columns: repeat(8, minmax(275px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(8, minmax(210px, 1fr));
+      gap: 10px;
       width: 100%;
     }
     .primary-col {
@@ -174,7 +174,7 @@
       top: 0;
       height: 2px;
       background: var(--border-strong);
-      width: calc(50% + 8px);
+      width: calc(50% + 5px);
     }
     .primary-col::before { right: 50%; }
     .primary-col::after { left: 50%; }
@@ -189,7 +189,7 @@
       background: var(--surface);
       border: 2px solid var(--text);
       border-radius: 12px;
-      padding: 14px;
+      padding: 10px;
       text-align: center;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
@@ -197,16 +197,16 @@
       word-wrap: break-word;
     }
     .primary-node:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12); }
-    .primary-node h2 { margin: 4px 0 6px; font-size: 14.5px; font-weight: 700; }
+    .primary-node h2 { margin: 4px 0 6px; font-size: 13px; font-weight: 700; }
     .level-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     .secondary-branch {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-left: 14px;
-      padding-top: 12px;
-      margin-left: 12px;
+      gap: 8px;
+      padding-left: 10px;
+      padding-top: 8px;
+      margin-left: 8px;
       border-left: 2px solid var(--border-strong);
     }
     .secondary-card {
@@ -215,10 +215,10 @@
       border: 1px solid var(--border);
       border-left: 3px solid var(--primary);
       border-radius: 10px;
-      padding: 12px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
       cursor: pointer;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -229,16 +229,16 @@
     .secondary-card::before {
       content: "";
       position: absolute;
-      left: -17px;
-      top: 18px;
-      width: 14px;
+      left: -13px;
+      top: 16px;
+      width: 10px;
       height: 2px;
       background: var(--border-strong);
     }
     .secondary-card:hover { border-color: var(--primary); box-shadow: 0 3px 10px rgba(37,99,235,0.12); }
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px; }
-    .card-head h3 { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
-    .meta-line { font-size: 11.5px; color: var(--text); line-height: 1.4; }
+    .card-head h3 { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.3; }
+    .meta-line { font-size: 11px; color: var(--text); line-height: 1.35; }
     .meta-label { font-weight: 700; color: var(--muted); }
     .tertiary-list {
       display: flex;
@@ -252,8 +252,8 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 11.5px;
+      padding: 4px 6px;
+      font-size: 10.5px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -453,7 +453,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_v9';
+    const STORAGE_KEY = 'yd_curation_v10';
     const DEFAULT_DATA = {
       primaryAreas: [
         {
@@ -466,7 +466,7 @@
               id: 'pc-1',
               name: 'Quiet & Restorative ("The Unhurried Room")',
               scope: 'For youth who feel overstimulated, burnt out, or pressured by constant output.',
-              output: '1. Unhurried Room Station Brief',
+              output: 'Unhurried Room Station Brief',
               phase: 'Jan–Feb (80% Lock)',
               deps: 'Story (Theme & Message) by mid-Jan',
               status: 'defined',
@@ -480,7 +480,7 @@
               id: 'pc-2',
               name: 'Scrappy, Hands-On & Subcultural',
               scope: 'Underground scenes, DIY makers, movement crews, and street-level youth culture.',
-              output: '2. Subcultural & Maker Brief',
+              output: 'Subcultural & Maker Brief',
               phase: 'Jan–Feb (80% Lock)',
               deps: '',
               status: 'defined',
@@ -494,7 +494,7 @@
               id: 'pc-3',
               name: 'Civic, Everyday & Local ("Neighbourhood Commons")',
               scope: 'Grounds the festival in everyday care, local memory, and low-stakes social connection.',
-              output: '3. Neighbourhood Commons Brief',
+              output: 'Neighbourhood Commons Brief',
               phase: 'Jan–Feb (80% Lock)',
               deps: '',
               status: 'defined',
@@ -508,7 +508,7 @@
               id: 'pc-4',
               name: '*SCAPE Space Inventory & Concept',
               scope: 'Matches *SCAPE zones (entrances, corridors, studios, outdoor decks, tenants) to roles.',
-              output: '4. *SCAPE Space Inventory Matrix',
+              output: '*SCAPE Space Inventory Matrix',
               phase: 'Jan–Feb (Site Walk)',
               deps: 'Logistics (Venue Management)',
               status: 'defined',
@@ -530,7 +530,7 @@
               id: 'ps-1',
               name: 'Saturday-Only *SCAPE Pull',
               scope: 'Makes Saturday at *SCAPE compelling on its own before Grange House opens Sun–Mon.',
-              output: '5. Master 3-Day Schedule Grid',
+              output: 'Master 3-Day Schedule Grid',
               phase: 'Jan–Feb (80% Lock)',
               deps: 'Story (Opening & Finale, Marketing) by mid-Feb',
               status: 'gap',
@@ -544,7 +544,7 @@
               id: 'ps-2',
               name: 'Cross-Day Continuity & Progression',
               scope: 'Connects all 3 days with evolving installations, daily resets, and returning visitor rewards.',
-              output: '5. Master 3-Day Schedule Grid',
+              output: 'Master 3-Day Schedule Grid',
               phase: 'Feb (Final Plan)',
               deps: '',
               status: 'needs_clarification',
@@ -558,7 +558,7 @@
               id: 'ps-2b-sec',
               name: 'Participant-Driven Timings',
               scope: 'Lets attendees shape the schedule via audience-choice slots and milestone unlocks.',
-              output: '5. Master 3-Day Schedule Grid',
+              output: 'Master 3-Day Schedule Grid',
               phase: 'Feb (Final Plan)',
               deps: '',
               status: 'needs_clarification',
@@ -572,7 +572,7 @@
               id: 'ps-3',
               name: 'Micro-Timing & Activity Duration',
               scope: 'Structures 3-tier activity durations, rolling entry, staggered starts, and reset windows.',
-              output: '5. Master 3-Day Schedule Grid',
+              output: 'Master 3-Day Schedule Grid',
               phase: 'Feb–Mar (Detail)',
               deps: 'People (Volunteer Shifts)',
               status: 'defined',
@@ -586,7 +586,7 @@
               id: 'ps-3b-sec',
               name: 'Environmental & Biological Clock',
               scope: 'Matches programming to arrival, post-lunch lull, late-afternoon build, and weather.',
-              output: '5. Master 3-Day Schedule Grid',
+              output: 'Master 3-Day Schedule Grid',
               phase: 'Feb–Mar (Detail)',
               deps: '',
               status: 'needs_clarification',
@@ -600,7 +600,7 @@
               id: 'ps-4',
               name: 'Final-Day Exclusivity & Closing Experience',
               scope: 'Gives Monday attendees a distinct finale and Collective Closing Ritual.',
-              output: '6. Final-Day & Closing Cue Sheet',
+              output: 'Final-Day & Closing Cue Sheet',
               phase: 'Feb–Mar (Cueing)',
               deps: 'Story (Opening & Finale) by mid-Feb',
               status: 'gap',
@@ -622,7 +622,7 @@
               id: 'pe-1',
               name: 'Partner Experience Development Sessions',
               scope: 'Co-develops partner concepts via creative toolkits, collab matching, and review clinics.',
-              output: '7. Partner Creative Toolkit & Clinics',
+              output: 'Partner Creative Toolkit & Clinics',
               phase: 'Jan–Feb (Onboarding)',
               deps: '',
               status: 'needs_clarification',
@@ -636,7 +636,7 @@
               id: 'pe-2',
               name: 'Partnership Process & Operational Readiness',
               scope: 'Establishes Single Source of Truth, Partner Ops Brief, and withdrawal contingencies.',
-              output: '8. Partner Ops Brief & SSOT',
+              output: 'Partner Ops Brief & SSOT',
               phase: 'Feb–Mar (Readiness)',
               deps: 'Logistics (Procurement & Venue)',
               status: 'defined',
@@ -650,7 +650,7 @@
               id: 'pe-3',
               name: 'On-Day External Support',
               scope: 'Runs zone-based ops, partner check-in, support runners, and volunteer buddies.',
-              output: '9. On-Day Partner Support Playbook',
+              output: 'On-Day Partner Support Playbook',
               phase: 'Mar–Apr (Ops)',
               deps: 'People (Volunteers)',
               status: 'needs_clarification',
@@ -664,7 +664,7 @@
               id: 'pe-4',
               name: 'Crowd Flow & Queue Management',
               scope: 'Manages activity capacity planning, queue thresholds, and virtual queueing.',
-              output: '10. Crowd Flow & Queue Plan',
+              output: 'Crowd Flow & Queue Plan',
               phase: 'Mar–Apr (Ops)',
               deps: 'Compliance (Crowd Safety), People (Guest Flow)',
               status: 'needs_clarification',
@@ -686,7 +686,7 @@
               id: 'pr-1',
               name: 'Onboarding, Discovery & Comms Cadence',
               scope: 'Guides partners from outreach to confirmation with clear communication frequency.',
-              output: '7. Partner Onboarding & Comms Plan',
+              output: 'Partner Onboarding & Comms Plan',
               phase: 'Jan–Feb (Onboarding)',
               deps: '',
               status: 'defined',
@@ -701,7 +701,7 @@
               id: 'pr-2',
               name: 'Partner Needs, Marketing & Procurement',
               scope: 'Collects what partners need (space, AV, marketing) and resolves compensation policy.',
-              output: '8. Partner Requirements & Policy Brief',
+              output: 'Partner Requirements & Policy Brief',
               phase: 'Feb–Mar (Consolidation)',
               deps: 'Logistics (Procurement), Story (Marketing) by Mar',
               status: 'gap',
@@ -715,7 +715,7 @@
               id: 'pr-3',
               name: '*SCAPE Tenant & Subcultural Co-Design',
               scope: 'Integrates *SCAPE tenants and DIY collectives into quests and Scene Swap Roulettes.',
-              output: '9. Tenant & Collective Activation Sheet',
+              output: 'Tenant & Collective Activation Sheet',
               phase: 'Feb (Alignment)',
               deps: 'Logistics (Venue Management) by end-Feb',
               status: 'needs_clarification',
@@ -737,7 +737,7 @@
               id: 'ca-1',
               name: 'Personalised Event Journey',
               scope: 'Helps attendees discover activities matched to their mood, time, and location.',
-              output: '10. Companion App Core Spec (MVP)',
+              output: 'Companion App Core Spec (MVP)',
               phase: 'Feb–Mar (Scope Lock)',
               deps: '',
               status: 'needs_clarification',
@@ -753,7 +753,7 @@
               id: 'ca-2',
               name: 'Live Status & Crowd Awareness',
               scope: 'Shows real-time availability, wait times, quiet spaces, and partner ops.',
-              output: '10. Companion App Core Spec (MVP)',
+              output: 'Companion App Core Spec (MVP)',
               phase: 'Mar (Dev)',
               deps: 'Compliance (Research, Data, & Consent) by Mar',
               status: 'needs_clarification',
@@ -771,7 +771,7 @@
               id: 'ca-3',
               name: 'Socialise & Connect',
               scope: 'Enables low-pressure peer connection, group challenges, and friend planning.',
-              output: '11. App Social & Prompt Bank',
+              output: 'App Social & Prompt Bank',
               phase: 'Mar (Content)',
               deps: '',
               status: 'needs_clarification',
@@ -797,7 +797,7 @@
               id: 'wn-1',
               name: 'Distance & Return-to-Hub Trails',
               scope: 'Shows walking times and clear return paths to central hubs.',
-              output: '12. Signage & Wayfinding Map',
+              output: 'Signage & Wayfinding Map',
               phase: 'Mar (Spatial Design)',
               deps: 'Logistics (Venue Management)',
               status: 'defined',
@@ -811,7 +811,7 @@
               id: 'wn-2',
               name: 'Overhead, Wall & Vertical Signage',
               scope: 'Anchors zones, floors, gateways, and reassurance across *SCAPE levels.',
-              output: '12. Signage & Wayfinding Map',
+              output: 'Signage & Wayfinding Map',
               phase: 'Mar (Spatial Design)',
               deps: 'Story (Brand & Visual Identity)',
               status: 'defined',
@@ -828,7 +828,7 @@
               id: 'wn-3',
               name: 'Vibe, Need & Mood-Based Directories',
               scope: 'Helps visitors choose spaces by feeling, energy, social comfort, and accessibility.',
-              output: '12. Signage & Wayfinding Map',
+              output: 'Signage & Wayfinding Map',
               phase: 'Mar (Spatial Design)',
               deps: '',
               status: 'needs_clarification',
@@ -843,7 +843,7 @@
               id: 'wn-4',
               name: 'Human & Real-Time Crowd Navigation',
               scope: 'Uses ambassadors, mobile info points, and closing dispersal guides.',
-              output: '13. Crowd Navigation & Dispersal Plan',
+              output: 'Crowd Navigation & Dispersal Plan',
               phase: 'Mar–Apr (Ops)',
               deps: 'People (Guest Flow, Volunteers), Compliance (Crowd Safety)',
               status: 'needs_clarification',
@@ -858,7 +858,7 @@
               id: 'wn-5',
               name: 'Micro-Signage & Detail-Level Pointers',
               scope: 'Places doorway cards, queue info, lift/stair guides, and partner pointers.',
-              output: '12. Signage & Wayfinding Map',
+              output: 'Signage & Wayfinding Map',
               phase: 'Mar (Production)',
               deps: '',
               status: 'needs_clarification',
@@ -873,7 +873,7 @@
               id: 'wn-6',
               name: 'Arrival & First-Time Visitor Orientation',
               scope: 'Welcomes first-timers with gateways, Start Here stations, and welcome ambassadors.',
-              output: '12. Signage & Wayfinding Map',
+              output: 'Signage & Wayfinding Map',
               phase: 'Mar (Spatial Design)',
               deps: 'People (Guest Services)',
               status: 'defined',
@@ -895,7 +895,7 @@
               id: 'ip-1',
               name: 'Seating, Lounges & Dwell Zones',
               scope: 'Creates varied seating for solo rest, conversation, recharging, and shared tables.',
-              output: '14. Spatial & Dwell Zone Plan',
+              output: 'Spatial & Dwell Zone Plan',
               phase: 'Feb–Mar (Design)',
               deps: 'Logistics (Event Staging)',
               status: 'defined',
@@ -910,7 +910,7 @@
               id: 'ip-2',
               name: 'Lighting, Colour & Day-to-Night Atmosphere',
               scope: 'Uses zone lighting, evening transitions, interactive light art, and quiet lighting.',
-              output: '15. Lighting & Atmosphere Brief',
+              output: 'Lighting & Atmosphere Brief',
               phase: 'Mar (Production)',
               deps: 'Logistics (Equipment & Tech), Story (Brand & Visual Identity)',
               status: 'needs_clarification',
@@ -925,7 +925,7 @@
               id: 'ip-3',
               name: 'Soundscape & Ambient Mood',
               scope: 'Shapes acoustic transitions, youth playlists, interactive sound, and quiet-by-design areas.',
-              output: '16. Soundscape & Acoustic Brief',
+              output: 'Soundscape & Acoustic Brief',
               phase: 'Mar (Production)',
               deps: 'Logistics (Equipment & Tech)',
               status: 'needs_clarification',
@@ -948,7 +948,7 @@
               id: 'pfl-1',
               name: 'Confirmed & Returning YD26 Roster',
               scope: 'Maintains confirmed community & tenant partners (City Sprouts, Playnting, Innovate 360, Lenovo, etc.).',
-              output: '17. YD2027 Master Partner Tracker',
+              output: 'YD2027 Master Partner Tracker',
               phase: 'Jan–Mar (Ongoing)',
               deps: '',
               status: 'defined',
@@ -962,7 +962,7 @@
               id: 'pfl-2',
               name: 'In-Progress & Stalled Partner Resolution',
               scope: 'Resolves pending/stalled partners (Repeat Offence, WSSA, BlockParty SG, 3ofus) before cut-off.',
-              output: '17. YD2027 Master Partner Tracker',
+              output: 'YD2027 Master Partner Tracker',
               phase: 'Jan–Feb (Cut-Off)',
               deps: '',
               status: 'gap',
