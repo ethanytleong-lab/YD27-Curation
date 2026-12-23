@@ -356,6 +356,11 @@
           <button id="btn-workplan" onclick="setView('workplan')">2. Work-Plan &amp; Timeline</button>
         </div>
         <button id="btn-tertiary-toggle" onclick="toggleTertiary()">Tertiary: Expanded</button>
+        <div class="btn-group" aria-label="Zoom controls">
+          <button onclick="changeZoom(-0.1)" title="Zoom Out">−</button>
+          <button id="btn-zoom-reset" onclick="resetZoom()" title="Reset Zoom">100%</button>
+          <button onclick="changeZoom(0.1)" title="Zoom In">+</button>
+        </div>
         <button onclick="exportJSON()">Export JSON</button>
         <label class="btn-label">Import JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none" /></label>
         <button class="btn-danger" onclick="resetData()">Reset</button>
@@ -843,6 +848,22 @@
     let state = loadData();
     let currentView = 'tree';
     let showTertiary = true;
+    let zoomLevel = 1;
+
+    function changeZoom(delta) {
+      zoomLevel = Math.min(1.6, Math.max(0.4, Math.round((zoomLevel + delta) * 10) / 10));
+      applyZoom();
+    }
+    function resetZoom() {
+      zoomLevel = 1;
+      applyZoom();
+    }
+    function applyZoom() {
+      const el = document.querySelector('.flowchart-root');
+      if (el) el.style.zoom = zoomLevel;
+      const btn = document.getElementById('btn-zoom-reset');
+      if (btn) btn.textContent = Math.round(zoomLevel * 100) + '%';
+    }
 
     function loadData() {
       try {
@@ -933,6 +954,7 @@
       const main = document.getElementById('main-content');
       const primaries = getFiltered();
       if (currentView === 'tree') {
+        setTimeout(applyZoom, 0);
         main.innerHTML = `
           <div class="flowchart-wrap">
             <div class="flowchart-root">
