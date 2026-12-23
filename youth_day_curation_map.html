@@ -409,56 +409,69 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'yd_curation_v2';
+    const STORAGE_KEY = 'yd_curation_v3';
     const DEFAULT_DATA = {
       primaryAreas: [
         {
           id: 'programme-concept',
           name: 'Programme Concept',
-          scope: 'Defines the festival’s emotional architecture, spatial fit at *SCAPE, and closing synthesis.',
+          scope: 'Category mapping, multi-worldview expansion, and *SCAPE space inventory.',
           status: 'defined',
           secondaryAreas: [
             {
               id: 'pc-1',
-              name: 'Three-Mode Emotional Architecture',
-              scope: 'Maps every station to Reflective/Slow, Scrappy/Subcultural, or Civic/Neighbourhood.',
-              output: '1. Master Concept & Station Matrix',
+              name: 'Quiet & Restorative ("The Unhurried Room")',
+              scope: 'For youth who feel overstimulated, burnt out, or pressured by constant output.',
+              output: '1. Unhurried Room Station Brief',
               phase: 'Jan–Feb (80% Lock)',
-              deps: 'Story (Theme & Message) by mid-Jan',
+              deps: 'Story (Theme), Immersion (Acoustic Banding)',
               status: 'defined',
-              notes: 'Ensures stations feel intentional rather than like a random fair.',
+              notes: 'Includes Cosy Moody Room, Scent & Texture Grounds, Reflective Exchanges, No-Agenda Presence.',
               tertiaryAreas: [
-                { id: 'pc-1a', name: 'Reflective & Slow Expression (Moody Room, Before I Die, Living Archive)', status: 'defined', scope: 'Low-stimulus personal reflection stations.', notes: 'Includes Recording Telephone, Incomplete Works, Unsent Notes, Side-by-Side Stillness.' },
-                { id: 'pc-1b', name: 'Scrappy, Hands-On & Subcultural (Mural, Foley Jam, Cypher, Zines)', status: 'defined', scope: 'DIY maker and street-culture co-creation.', notes: 'Includes Broken-Gear Tear-Down, Board Games, Scene Swap Roulettes.' },
-                { id: 'pc-1c', name: 'Civic & Neighbourhood Commons (Skill-Swap, Life Clinic, HDB Atlas)', status: 'defined', scope: 'Everyday care, local memory, and peer dialogue.', notes: 'Includes Anonymous Advice, Long-Table Dining, Story Circles.' }
+                { id: 'pc-1a', name: 'Reflective Exchanges & Slow Expression', status: 'defined', scope: 'Before I Die Wall, Living Archive, Recording Telephone, Incomplete Works, Unsent Notes.', notes: '' },
+                { id: 'pc-1b', name: 'No-Agenda Presence & Sensory Grounds', status: 'defined', scope: 'Side-by-Side Stillness, Cosy Moody Room, Scent & Texture Grounds.', notes: '' }
               ]
             },
             {
               id: 'pc-2',
-              name: '*SCAPE Space Inventory & Activation Fit',
-              scope: 'Matches *SCAPE zones (entrances, studios, outdoor decks, tenants) to energy levels.',
-              output: '2. *SCAPE Zone Allocation Plan',
-              phase: 'Jan–Feb (Site Walk)',
-              deps: 'Logistics (Venue Management) by end-Jan',
-              status: 'needs_clarification',
-              notes: 'Grange House is Sun–Mon only; Saturday at *SCAPE must stand alone.',
+              name: 'Scrappy, Hands-On & Subcultural',
+              scope: 'Underground scenes, DIY makers, movement crews, and street-level youth culture.',
+              output: '2. Subcultural & Maker Brief',
+              phase: 'Jan–Feb (80% Lock)',
+              deps: 'Partner Relations (collectives)',
+              status: 'defined',
+              notes: 'Feeds raw material into Closing Synthesis.',
               tertiaryAreas: [
-                { id: 'pc-2a', name: 'Entrances & Corridors (Orientation & Micro-Stops)', status: 'defined', scope: 'Keep sightlines clear and prevent door bottlenecks.', notes: '' },
-                { id: 'pc-2b', name: 'Indoor Studios vs. Outdoor Decks (Heat & Rain Backup)', status: 'gap', scope: 'Pair every outdoor slot with an indoor backup.', notes: 'Outdoor slots best before 11:30 AM and after 5:00 PM.' }
+                { id: 'pc-2a', name: 'Co-Creation, Collective Art & Sound', status: 'defined', scope: 'Open Mural, Live Crowd Projection, Mass Sing-Along, Foley & Loop Jam, Youth City, Cypher.', notes: '' },
+                { id: 'pc-2b', name: 'Hands-On Hobbies, Tinker & Cross-Scene Collisions', status: 'defined', scope: 'Tactile Workshops, Board Games, Broken-Gear Tear-Down, Zine Printmaking, Scene Swap Roulettes.', notes: '' }
               ]
             },
             {
               id: 'pc-3',
-              name: 'Closing Synthesis & Collective Ritual',
-              scope: 'Pulls raw material from all 3 days into a shared closing moment.',
-              output: '3. Closing Ritual Brief',
-              phase: 'Feb (Final Plan)',
-              deps: 'Story (Opening & Finale) by mid-Feb',
-              status: 'gap',
-              notes: 'Decide exact format and capacity limit.',
+              name: 'Civic, Everyday & Local ("Neighbourhood Commons")',
+              scope: 'Grounds the festival in everyday care, local memory, and low-stakes social connection.',
+              output: '3. Neighbourhood Commons Brief',
+              phase: 'Jan–Feb (80% Lock)',
+              deps: 'Immersion (MRT/HDB Atlas)',
+              status: 'defined',
+              notes: '',
               tertiaryAreas: [
-                { id: 'pc-3a', name: 'Foley & Archive Playback Integration', status: 'needs_clarification', scope: 'Feed weekend audio/notes into finale.', notes: '' },
-                { id: 'pc-3b', name: 'Post-Event Keepsake Retrieval', status: 'gap', scope: 'How attendees retrieve Unsent/Future Notes.', notes: '' }
+                { id: 'pc-3a', name: 'Helping, Care & Peer Support', status: 'defined', scope: 'Peer Skill-Swap, Anonymous Advice, Zero-Money Trading, Language Exchange, 15-Min Life Clinic.', notes: '' },
+                { id: 'pc-3b', name: 'Structured Dialogue & Transit Memory', status: 'defined', scope: 'Ladder Conversations, Long-Table Dining, Story Circles, Line Debates, MRT & HDB Block Atlas.', notes: '' }
+              ]
+            },
+            {
+              id: 'pc-4',
+              name: '*SCAPE Space Inventory & Concept',
+              scope: 'Matches *SCAPE zones (entrances, corridors, studios, outdoor decks, tenants) to roles.',
+              output: '4. *SCAPE Space Inventory Matrix',
+              phase: 'Jan–Feb (Site Walk)',
+              deps: 'Logistics (Venue Management)',
+              status: 'needs_clarification',
+              notes: 'Grange House added Sun–Mon only.',
+              tertiaryAreas: [
+                { id: 'pc-4a', name: 'Entrances, Walkways & Indoor Studios', status: 'defined', scope: 'Orientation, micro-stops, quiet vs. active rooms.', notes: '' },
+                { id: 'pc-4b', name: 'Outdoor Decks & Tenant Frontages', status: 'gap', scope: 'Golden/blue hour slots + indoor rain backup.', notes: '' }
               ]
             }
           ]
@@ -466,35 +479,63 @@
         {
           id: 'programme-schedule',
           name: 'Programme Schedule',
-          scope: 'Paces all 3 days across *SCAPE (Sat–Mon) and Grange House (Sun–Mon).',
+          scope: '3-day pacing, Saturday-only pull, micro-timing, biological clock, and closing.',
           status: 'needs_clarification',
           secondaryAreas: [
             {
               id: 'ps-1',
-              name: 'Saturday-Only *SCAPE Headline Pull',
-              scope: 'Creates a compelling Day 1 draw before Grange House opens on Sunday.',
-              output: '4. Master 3-Day Run-of-Show',
+              name: 'Saturday-Only *SCAPE Pull',
+              scope: 'Makes Saturday at *SCAPE compelling on its own before Grange House opens Sun–Mon.',
+              output: '5. Master 3-Day Schedule Grid',
               phase: 'Jan–Feb (80% Lock)',
-              deps: 'Partner Relations (headline lock) by mid-Feb',
+              deps: 'Partner Relations, Companion App',
               status: 'gap',
-              notes: 'Confirm flagship Saturday-exclusive attraction.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ps-1a', name: 'Saturday-Exclusive Headline Programme', status: 'gap', scope: 'Large-scale community showcase or competition.', notes: '' },
-                { id: 'ps-1b', name: 'First-to-Experience Activations', status: 'needs_clarification', scope: 'Day-1-only installations and Scene Swap Roulettes.', notes: '' }
+                { id: 'ps-1a', name: 'Saturday-Exclusive Headline & Night Headliner', status: 'gap', scope: 'Major Day 1 attraction + Opening Community Parade.', notes: '' },
+                { id: 'ps-1b', name: 'First-to-Experience, Discovery Marathon & Collab Drops', status: 'needs_clarification', scope: 'Day-1-only installations and drops.', notes: '' }
               ]
             },
             {
               id: 'ps-2',
-              name: '3-Day Pacing & Energy Transitions',
-              scope: 'Balances peak hours, post-lunch lulls (2:00–3:30 PM), and 10-min room resets.',
-              output: '4. Master 3-Day Run-of-Show',
-              phase: 'Feb–Mar (Detail)',
-              deps: 'People (Volunteer Shifts) by early Mar',
+              name: 'Cross-Day Continuity & Participant-Driven Timings',
+              scope: 'Connects all 3 days with evolving installations, audience-choice slots, and unlocks.',
+              output: '5. Master 3-Day Schedule Grid',
+              phase: 'Feb (Final Plan)',
+              deps: 'Companion App (voting/unlocks)',
               status: 'needs_clarification',
-              notes: 'Single consolidated timeline for the whole event.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'ps-2a', name: 'Post-Lunch Lull Programming (2:00–3:30 PM)', status: 'defined', scope: 'Lower-tempo Story Circles and quiet rooms.', notes: '' },
-                { id: 'ps-2b', name: 'Sun–Mon Grange House Footfall Bridge', status: 'needs_clarification', scope: 'Coordinate transitions between venues.', notes: '' }
+                { id: 'ps-2a', name: 'Daily Signature Moments & Evolving Installation', status: 'needs_clarification', scope: 'Daily challenge reset, surprise reveal, returning visitor rewards.', notes: '' },
+                { id: 'ps-2b', name: 'Audience-Choice & Community Milestone Unlocks', status: 'needs_clarification', scope: 'Crowd-responsive adjustments & surprise sessions.', notes: '' }
+              ]
+            },
+            {
+              id: 'ps-3',
+              name: 'Micro-Timing & Environmental/Biological Clock',
+              scope: 'Structures 3-tier activity durations, reset windows, and energy shifts across the day.',
+              output: '5. Master 3-Day Schedule Grid',
+              phase: 'Feb–Mar (Detail)',
+              deps: 'People (Volunteer Shifts)',
+              status: 'defined',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'ps-3a', name: 'Three-Tier Duration, Rolling Entry & Reset Windows', status: 'defined', scope: 'Staggered starts, 10-min reset buffers, transition buffers.', notes: '' },
+                { id: 'ps-3b', name: 'Arrival, Post-Lunch Lull, Evening & Weather Pivots', status: 'needs_clarification', scope: 'Quiet alternatives during peak + weather-responsive slots.', notes: '' }
+              ]
+            },
+            {
+              id: 'ps-4',
+              name: 'Final-Day Exclusivity & Closing Experience',
+              scope: 'Gives Monday attendees a distinct finale and Collective Closing Ritual.',
+              output: '6. Final-Day & Closing Cue Sheet',
+              phase: 'Feb–Mar (Cueing)',
+              deps: 'Story (Finale), Immersion (Soundscape)',
+              status: 'gap',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'ps-4a', name: 'Monday-Exclusive Headline & Collab Showcase', status: 'gap', scope: 'Final-day discovery challenges & showcase.', notes: '' },
+                { id: 'ps-4b', name: 'Collective Closing Ritual', status: 'needs_clarification', scope: 'Shared emotional landing for all 3 days.', notes: '' }
               ]
             }
           ]
@@ -502,35 +543,49 @@
         {
           id: 'programme-execution',
           name: 'Programme Execution',
-          scope: 'Translates curated stations into AV specs, material kits, and wet-weather SOPs.',
+          scope: 'Partner experience development, operational readiness, on-day support, and crowd flow.',
           status: 'needs_clarification',
           secondaryAreas: [
             {
               id: 'pe-1',
-              name: 'Technical, AV & Acoustic Banding',
-              scope: 'Ensures stages and quiet rooms have reliable power and sound isolation.',
-              output: '5. Consolidated Tech & AV Rider',
-              phase: 'Mar (Procurement)',
-              deps: 'Logistics (Equipment & Tech) by mid-Mar',
+              name: 'Partner Experience Development Sessions',
+              scope: 'Co-develops partner concepts via creative toolkits, collab matching, and review clinics.',
+              output: '7. Partner Creative Toolkit & Clinics',
+              phase: 'Jan–Feb (Onboarding)',
+              deps: 'Partner Relations',
               status: 'needs_clarification',
-              notes: 'Prevent sound bleed from Ground Theatre into Cosy Moody Room.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'pe-1a', name: 'Ground Theatre & Projection AV', status: 'needs_clarification', scope: 'Live Crowd Projection, Foley rigs, mics.', notes: '' },
-                { id: 'pe-1b', name: 'Sound Bleed & Buffer Zones', status: 'needs_clarification', scope: 'Acoustic separation between active and quiet zones.', notes: '' }
+                { id: 'pe-1a', name: 'Partner Creative Toolkit & Concept Review Clinics', status: 'needs_clarification', scope: 'Ensure quality and pillar alignment.', notes: '' },
+                { id: 'pe-1b', name: 'Partner Collaboration Matching', status: 'needs_clarification', scope: 'Pair collectives for cross-scene sessions.', notes: '' }
               ]
             },
             {
               id: 'pe-2',
-              name: 'Station Kits, Consumables & Contingency SOP',
-              scope: 'Consolidates BOMs, 10-min reset kits, and wet-weather indoor pivots.',
-              output: '6. Station BOM & Contingency Playbook',
-              phase: 'Mar (Procurement)',
-              deps: 'Logistics (Consumables & Procurement) by end-Mar',
+              name: 'Partnership Process & Operational Readiness',
+              scope: 'Establishes Single Source of Truth, Partner Ops Brief, and withdrawal contingencies.',
+              output: '8. Partner Ops Brief & SSOT',
+              phase: 'Feb–Mar (Readiness)',
+              deps: 'Logistics (Procurement & Venue)',
               status: 'defined',
-              notes: 'Includes facilitator briefings and volunteer floaters.',
+              notes: '',
               tertiaryAreas: [
-                { id: 'pe-2a', name: 'Reflective & Maker Station BOM', status: 'defined', scope: 'Postcards, zine paper, supervised tear-down tools.', notes: '' },
-                { id: 'pe-2b', name: 'Wet-Weather Indoor Pivot Protocol', status: 'gap', scope: 'Trigger rules for moving outdoor decks indoors.', notes: '' }
+                { id: 'pe-2a', name: 'Single Source of Truth & Final Confirmation Protocol', status: 'defined', scope: 'Lock tech riders, BOMs, and schedules.', notes: '' },
+                { id: 'pe-2b', name: 'Partner Withdrawal Contingencies', status: 'gap', scope: 'Backup activations if a partner drops out.', notes: '' }
+              ]
+            },
+            {
+              id: 'pe-3',
+              name: 'On-Day External Support & Crowd Flow',
+              scope: 'Runs zone-based ops, partner check-in, volunteer buddies, and virtual/physical queueing.',
+              output: '9. On-Day Ops & Queue Playbook',
+              phase: 'Mar–Apr (Ops)',
+              deps: 'People (Volunteers), Compliance (Crowd Safety)',
+              status: 'needs_clarification',
+              notes: '',
+              tertiaryAreas: [
+                { id: 'pe-3a', name: 'Zone Ops, Partner Check-In, Runners & Volunteer Buddies', status: 'needs_clarification', scope: 'First-hour support & ops comms channels.', notes: '' },
+                { id: 'pe-3b', name: 'Activity Capacity, Queue Thresholds & Virtual Queueing', status: 'needs_clarification', scope: 'Prevent bottlenecks via Companion App.', notes: '' }
               ]
             }
           ]
